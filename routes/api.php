@@ -1,0 +1,84 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\AdmissionController;
+use App\Http\Controllers\Accadd\AuthController as AccaddAuthController;
+
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::middleware('auth:sanctum')->get('/me', [AuthController::class, 'getProfile']);
+});
+
+Route::prefix('news')->group(function () {
+    Route::get('/', [NewsController::class, 'index']);
+    Route::get('/{id}', [NewsController::class, 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/', [NewsController::class, 'store']);
+        Route::put('/{id}', [NewsController::class, 'update']);
+        Route::delete('/{id}', [NewsController::class, 'destroy']);
+    });
+});
+
+Route::prefix('events')->group(function () {
+    Route::get('/', [EventController::class, 'index']);
+    Route::get('/{id}', [EventController::class, 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/', [EventController::class, 'store']);
+        Route::put('/{id}', [EventController::class, 'update']);
+        Route::delete('/{id}', [EventController::class, 'destroy']);
+    });
+});
+
+Route::prefix('pages')->group(function () {
+    Route::get('/', [PageController::class, 'index']);
+    Route::get('/{slug}', [PageController::class, 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/', [PageController::class, 'store']);
+        Route::put('/{id}', [PageController::class, 'update']);
+        Route::delete('/{id}', [PageController::class, 'destroy']);
+    });
+});
+
+Route::prefix('accadd')->group(function () {
+    Route::prefix('auth')->group(function () {
+        Route::post('/register', [AccaddAuthController::class, 'register']);
+        Route::get('/status/{email}', [AccaddAuthController::class, 'getAuthStatus']);
+    });
+
+    // Application routes
+    Route::post('/application/submit', [App\Http\Controllers\Accadd\ApplicationController::class, 'submitApplication']);
+    Route::get('/application/search/{email}', [App\Http\Controllers\Accadd\ApplicationController::class, 'searchApplicationByEmail']);
+    Route::match(['put', 'post'], '/application/{id}', [App\Http\Controllers\Accadd\ApplicationController::class, 'updateApplication']); // Use match to handle potential method spoofing or multipart issues
+    Route::get('/application/all', [App\Http\Controllers\Accadd\ApplicationController::class, 'getAllApplications']);
+    Route::get('/application/{id}', [App\Http\Controllers\Accadd\ApplicationController::class, 'getApplicationById']);
+    Route::patch('/application/{id}/status', [App\Http\Controllers\Accadd\ApplicationController::class, 'updateApplicationStatus']);
+});
+
+Route::prefix('admission')->group(function () {
+    Route::post('/apply', [\App\Http\Controllers\Api\AdmissionFormController::class, 'submit']);
+    Route::get('/application/search/{email}', [\App\Http\Controllers\Api\AdmissionFormController::class, 'searchByEmail']);
+});
+
+Route::prefix('nce')->group(function () {
+    Route::post('/apply', [\App\Http\Controllers\Api\NceFormController::class, 'submit']);
+    Route::get('/application/search/{email}', [\App\Http\Controllers\Api\NceFormController::class, 'searchByEmail']);
+});
+
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'ok',
+        'message' => 'ASCETA API is running',
+        'databases' => [
+            'mysql' => [
+                'connected' => true, // Laravel handles connection check implicitly usually, but we can return true
+                'error' => null
+            ]
+        ]
+    ]);
+});

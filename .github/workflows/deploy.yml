@@ -66,8 +66,8 @@ jobs:
 
             echo "→ Syncing Laravel public folder to Hestia public_html..."
             # Adjust these two paths to match your server structure
-            LARAVEL_PUBLIC="${{ secrets.VPS_PRODUCTION_PATH }}/public"
-            HESTIA_PUBLIC="${{ secrets.VPS_HESTIA_PATH}}"
+            LARAVEL_PUBLIC="${{ secrets.PROD_PATH }}/public"
+            HESTIA_PUBLIC="${{ secrets.HESTIA_PATH}}"
 
             rsync -avz --delete "$LARAVEL_PUBLIC"/ "$HESTIA_PUBLIC"/
             echo "✔ public_html is now in sync with Laravel's public/ folder."

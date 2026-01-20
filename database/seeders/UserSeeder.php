@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
             'first_name' => 'Admin',
             'last_name' => 'User',
             'email' => 'admin@asceta.edu.ng',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('Asceta@111'),
             'role' => 'admin',
             'is_active' => true,
         ]);

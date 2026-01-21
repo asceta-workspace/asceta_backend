@@ -70,6 +70,10 @@ Route::prefix('nce')->group(function () {
     Route::get('/application/search/{email}', [\App\Http\Controllers\Api\NceFormController::class, 'searchByEmail']);
 });
 
+Route::prefix('newsletter')->group(function () {
+    Route::post('/subscribe', [\App\Http\Controllers\Api\NewsletterController::class, 'subscribe']);
+});
+
 Route::get('/health', function () {
     return response()->json([
         'status' => 'ok',

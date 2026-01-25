@@ -22,25 +22,25 @@ class UserForm
                 TextInput::make('password')
                     ->password()
                     ->required(),
-                Select::make('role')
-                    ->options(['student' => 'Student', 'lecturer' => 'Lecturer', 'admin' => 'Admin'])
-                    ->default('student')
-                    ->required(),
+          
                 TextInput::make('first_name')
                     ->required(),
                 TextInput::make('last_name')
                     ->required(),
-                TextInput::make('student_id'),
-                TextInput::make('staff_id'),
+             
                 TextInput::make('phone')
                     ->tel(),
-                TextInput::make('department'),
-                TextInput::make('jamb_reg_no'),
-                TextInput::make('waec_reg_no'),
-                DatePicker::make('waec_exam_date'),
+
+                Select::make('roles')
+                    ->relationship('roles', 'name')
+                    ->multiple()
+                    ->preload()
+                    ->searchable(),
+                    
+                DateTimePicker::make('email_verified_at'),
+
                 Toggle::make('is_active')
                     ->required(),
-                DateTimePicker::make('email_verified_at'),
             ]);
     }
 }

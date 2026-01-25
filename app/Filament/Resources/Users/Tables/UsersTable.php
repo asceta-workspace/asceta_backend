@@ -24,10 +24,6 @@ class UsersTable
                     TextColumn::make('email')
                         ->label('Email address')
                         ->searchable(),
-                    TextColumn::make('role')
-                        ->badge(),
-                    TextColumn::make('department')
-                        ->searchable(),
                     IconColumn::make('is_active')
                         ->boolean(),
                     TextColumn::make('created_at')

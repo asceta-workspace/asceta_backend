@@ -18,7 +18,7 @@ class AccadApplyResource extends Resource
 {
     protected static ?string $model = AccadApply::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
     protected static ?string $navigationLabel = 'Accad';
 

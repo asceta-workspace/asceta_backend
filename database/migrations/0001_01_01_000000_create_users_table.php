@@ -14,16 +14,9 @@ return new class extends Migration {
             $table->uuid('id')->primary(); // Using UUID
             $table->string('email')->unique();
             $table->string('password'); // Corresponds to passwordHash
-            $table->enum('role', ['student', 'lecturer', 'admin'])->default('student'); // Enum from UserRole
             $table->string('first_name'); // firstName
             $table->string('last_name'); // lastName
-            $table->string('student_id')->nullable(); // studentId
-            $table->string('staff_id')->nullable(); // staffId
             $table->string('phone')->nullable();
-            $table->string('department')->nullable();
-            $table->string('jamb_reg_no')->nullable(); // jambRegNo
-            $table->string('waec_reg_no')->nullable(); // waecRegNo
-            $table->date('waec_exam_date')->nullable(); // waecExamDate
             $table->boolean('is_active')->default(true); // isActive
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();

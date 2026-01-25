@@ -17,7 +17,7 @@ class NceResource extends Resource
 {
     protected static ?string $model = NceForm::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolderArrowDown;
 
     protected static ?string $recordTitleAttribute = 'full_name';
 

@@ -12,7 +12,7 @@ class NewsSeeder extends Seeder
 
     public function run(): void
     {
-        $admin = User::where('role', 'admin')->first();
+        $admin = User::all()->random();
 
         if ($admin) {
             News::create([

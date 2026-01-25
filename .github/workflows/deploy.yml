@@ -43,8 +43,8 @@ jobs:
               echo "✔ No changes in composer files. Skipping composer install."
             fi
 
-            echo "📦 Installing PHP dependencies..."
-            composer install --no-dev --optimize-autoloader
+            #echo "📦 Installing PHP dependencies..."
+            #composer install --no-dev --optimize-autoloader
 
             # echo "📦 Installing Node dependencies..."
             # npm ci

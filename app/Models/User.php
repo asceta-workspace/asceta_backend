@@ -4,17 +4,20 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Filament\Models\Contracts\HasName;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, \Laravel\Sanctum\HasApiTokens, \Illuminate\Database\Eloquent\Concerns\HasUuids;
+    use HasFactory, Notifiable, HasApiTokens, HasUuids, HasRoles;
 
     public function canAccessPanel(Panel $panel): bool
     {
@@ -34,16 +37,9 @@ class User extends Authenticatable implements FilamentUser, HasName
     protected $fillable = [
         'email',
         'password',
-        'role',
         'first_name',
         'last_name',
-        'student_id',
-        'staff_id',
         'phone',
-        'department',
-        'jamb_reg_no',
-        'waec_reg_no',
-        'waec_exam_date',
         'is_active',
         'email_verified_at',
     ];

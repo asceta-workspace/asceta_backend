@@ -20,6 +20,7 @@ class UserForm
                     ->email()
                     ->required(),
                 TextInput::make('password')
+                    ->revealable()
                     ->password()
                     ->required(),
           

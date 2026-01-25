@@ -21,7 +21,7 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->role === 'admin' || $this->email === 'admin@asceta.edu.ng';
+        return $this->email_verified_at !== null;
     }
 
     public function getFilamentName(): string

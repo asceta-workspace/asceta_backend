@@ -37,7 +37,8 @@ class AdmissionFormInfolist
                         TextEntry::make('department'),
                         TextEntry::make('exam_type'),
                         \Filament\Infolists\Components\ImageEntry::make('passport_photo_path')
-                            ->label('Passport Photo'),
+                            ->label('Passport Photo')
+                            ->disk('public'),
                         TextEntry::make('result_file_path')
                             ->label('Result File')
                             ->url(fn($state) => $state ? asset('storage/' . $state) : null)

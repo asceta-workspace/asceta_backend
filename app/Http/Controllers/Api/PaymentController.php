@@ -51,6 +51,14 @@ class PaymentController extends Controller
         }
 
         // Create Payment Record
+        // Map form_type to Model Class
+        $paymentableType = match ($request->form_type) {
+            'accad' => \App\Models\AccadApply::class,
+            'nce' => \App\Models\NceForm::class,
+            'admission' => \App\Models\AdmissionForm::class,
+            default => null,
+        };
+
         $payment = Payment::create([
             'txn_ref' => $txnRef,
             'merchant_code' => $merchantCode,
@@ -60,6 +68,8 @@ class PaymentController extends Controller
             'customer_email' => $request->email,
             'description' => "Payment for {$request->form_type} form",
             'payment_reference' => $txnRef,
+            'paymentable_type' => $paymentableType,
+            'paymentable_id' => $request->form_id,
         ]);
 
         // Link payment to form

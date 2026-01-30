@@ -40,4 +40,9 @@ class AdmissionForm extends Model
         'paid' => 'boolean',
         'paid_at' => 'datetime',
     ];
+
+    public function payments()
+    {
+        return $this->morphMany(Payment::class, 'paymentable');
+    }
 }

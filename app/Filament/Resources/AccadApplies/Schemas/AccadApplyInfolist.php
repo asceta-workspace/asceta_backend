@@ -34,7 +34,9 @@ class AccadApplyInfolist
                 TextEntry::make('next_of_kin_phone'),
                 TextEntry::make('next_of_kin_address')
                     ->columnSpanFull(),
-                TextEntry::make('passport_photo_url')
+                \Filament\Infolists\Components\ImageEntry::make('passport_photo_url')
+                    ->label('Passport Photo')
+                    ->disk('public') // Assuming images are stored in public disk
                     ->placeholder('-'),
                 TextEntry::make('application_status')
                     ->badge(),

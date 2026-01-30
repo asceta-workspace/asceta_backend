@@ -21,5 +21,24 @@ class DatabaseSeeder extends Seeder
             EventSeeder::class,
             PageSeeder::class,
         ]);
+
+        // Run Filament Shield Command
+        \Illuminate\Support\Facades\Artisan::call('shield:generate', [
+            '--all' => true,
+            '--option' => 'policies_and_permissions',
+            '--panel' => 'admin',
+            '--ignore-existing-policies' => true
+        ]);
+
+        // Assign super_admin role to specific user
+        $user = User::where('email', 'admin@asceta.edu.ng')->first();
+
+        if ($user) {
+            $role = \Spatie\Permission\Models\Role::firstOrCreate(
+                ['name' => 'super_admin', 'guard_name' => 'web']
+            );
+
+            $user->assignRole($role);
+        }
     }
 }

@@ -20,5 +20,12 @@ class Payment extends Model
         'response_description',
         'status',
         'customer_email',
+        'paymentable_type',
+        'paymentable_id',
     ];
+
+    public function paymentable()
+    {
+        return $this->morphTo();
+    }
 }

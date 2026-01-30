@@ -36,7 +36,9 @@ return new class extends Migration {
             // Academic Information
             $table->string('college');
             $table->string('department');
-            $table->string('exam_type'); // waec, neco, jamb etc
+            $table->string('exam_type');
+            $table->string('jamb_regno')->nullable();
+            $table->uuid('payment_id')->nullable();
 
             // Files
             $table->string('passport_photo_path')->nullable();

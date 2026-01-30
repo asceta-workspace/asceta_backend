@@ -37,6 +37,7 @@ return new class extends Migration {
 
             // Application Status
             $table->enum('application_status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->uuid('payment_id')->nullable();
 
             // Payment Status
             $table->boolean('paid')->default(false);

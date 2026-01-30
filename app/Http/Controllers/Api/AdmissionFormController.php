@@ -28,6 +28,7 @@ class AdmissionFormController extends Controller
             'college' => 'required|string',
             'department' => 'required|string',
             'exam_type' => 'required|string', // waec, neco, jamb etc
+            'jamb_regno' => 'nullable|string',
             'passport_photo' => 'nullable|file|image|max:5120',
             'result_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ];

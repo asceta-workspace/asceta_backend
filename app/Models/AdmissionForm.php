@@ -28,6 +28,8 @@ class AdmissionForm extends Model
         'exam_type',
         'passport_photo_path',
         'result_file_path',
+        'jamb_regno',
+        'payment_id',
         'application_status',
         'paid',
         'paid_at',

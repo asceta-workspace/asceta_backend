@@ -74,6 +74,12 @@ Route::prefix('newsletter')->group(function () {
     Route::post('/subscribe', [\App\Http\Controllers\Api\NewsletterController::class, 'subscribe']);
 });
 
+Route::prefix('payment')->group(function () {
+    Route::get('/config/{formType}', [\App\Http\Controllers\Api\PaymentController::class, 'getConfig']);
+    Route::post('/initiate', [\App\Http\Controllers\Api\PaymentController::class, 'initiate']);
+    Route::post('/verify', [\App\Http\Controllers\Api\PaymentController::class, 'verify']);
+});
+
 Route::get('/health', function () {
     return response()->json([
         'status' => 'ok',

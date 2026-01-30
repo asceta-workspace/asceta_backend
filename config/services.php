@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    'interswitch' => [
+        'merchant_code' => env('INTERSWITCH_MERCHANT_CODE'),
+        'pay_item_id' => env('INTERSWITCH_PAY_ITEM_ID'),
+        'env' => env('INTERSWITCH_ENV', 'TEST'),
+    ],
+
+    'payment' => [
+        'accad' => env('PAYMENT_ACCAD', 3000),
+        'nce' => env('PAYMENT_NCE', 3000),
+        'admission' => env('PAYMENT_ADMISSION', 3000),
+    ]
+
 ];

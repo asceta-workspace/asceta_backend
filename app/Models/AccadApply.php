@@ -27,6 +27,7 @@ class AccadApply extends Model
         'next_of_kin_address',
         'passport_photo_url',
         'application_status',
+        'payment_id',
         'paid',
         'paid_at',
     ];

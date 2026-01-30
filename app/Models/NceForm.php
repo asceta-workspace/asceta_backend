@@ -28,6 +28,7 @@ class NceForm extends Model
         'passport_photo_path',
         'result_file_path',
         'application_status',
+        'payment_id',
         'paid',
         'paid_at',
     ];

@@ -42,6 +42,7 @@ return new class extends Migration {
 
             // Status
             $table->string('application_status')->default('pending'); // pending, approved, rejected
+            $table->uuid('payment_id')->nullable();
             $table->boolean('paid')->default(false);
             $table->timestamp('paid_at')->nullable();
 

@@ -33,6 +33,8 @@ class ApplicationController extends Controller
             'nextOfKinPhone' => 'required|string',
             'nextOfKinAddress' => 'required|string',
             'passportPhoto' => 'nullable|image|max:2048', // Allow image upload
+            'course' => 'required|string',
+            'subCourse' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -82,6 +84,9 @@ class ApplicationController extends Controller
                 'next_of_kin_phone' => $data['nextOfKinPhone'],
                 'next_of_kin_address' => $data['nextOfKinAddress'],
                 'passport_photo_url' => $data['passport_photo_url'] ?? null,
+                'course' => $data['course'],
+                'sub_course' => $data['subCourse'] ?? null,
+                'application_id' => $this->generateApplicationId(),
             ]);
 
             return response()->json([
@@ -207,6 +212,8 @@ class ApplicationController extends Controller
         $application->next_of_kin_relationship = $data['nextOfKinRelationship'] ?? $application->next_of_kin_relationship;
         $application->next_of_kin_phone = $data['nextOfKinPhone'] ?? $application->next_of_kin_phone;
         $application->next_of_kin_address = $data['nextOfKinAddress'] ?? $application->next_of_kin_address;
+        $application->course = $data['course'] ?? $application->course;
+        $application->sub_course = $data['subCourse'] ?? $application->sub_course;
 
         if ($request->hasFile('passportPhoto')) {
             // Delete old file if exists
@@ -281,11 +288,28 @@ class ApplicationController extends Controller
             'nextOfKinPhone' => $application->next_of_kin_phone,
             'nextOfKinAddress' => $application->next_of_kin_address,
             'passportPhotoUrl' => $application->passport_photo_url,
+            'course' => $application->course,
+            'subCourse' => $application->sub_course,
+            'applicationId' => $application->application_id,
             'applicationStatus' => $application->application_status,
             'paid' => $application->paid,
             'paidAt' => $application->paid_at,
             'createdAt' => $application->created_at,
             'updatedAt' => $application->updated_at,
         ];
+    }
+
+    /**
+     * Generate unique application ID
+     * Format: ACCADD/YEAR/00001
+     */
+    private function generateApplicationId()
+    {
+        $year = date('Y');
+        // Count applications for current year
+        $count = AccadApply::whereYear('created_at', $year)->count();
+        $number = str_pad($count + 1, 5, '0', STR_PAD_LEFT);
+
+        return "ACCADD/{$year}/{$number}";
     }
 }

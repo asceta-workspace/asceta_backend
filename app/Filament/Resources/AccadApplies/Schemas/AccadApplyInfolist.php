@@ -12,6 +12,9 @@ class AccadApplyInfolist
     {
         return $schema
             ->components([
+                TextEntry::make('application_id')
+                    ->label('Application ID')
+                    ->copyable(),
                 TextEntry::make('id')
                     ->label('ID'),
                 TextEntry::make('surname'),
@@ -36,7 +39,13 @@ class AccadApplyInfolist
                     ->columnSpanFull(),
                 \Filament\Infolists\Components\ImageEntry::make('passport_photo_url')
                     ->label('Passport Photo')
-                    ->disk('public') // Assuming images are stored in public disk
+                    ->disk('public')
+                    ->state(fn($record) => str_replace('/storage/', '', $record->passport_photo_url))
+                    ->placeholder('-'),
+                TextEntry::make('course')
+                    ->label('Course'),
+                TextEntry::make('sub_course')
+                    ->label('Sub-Course')
                     ->placeholder('-'),
                 TextEntry::make('application_status')
                     ->badge(),

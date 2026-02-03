@@ -12,6 +12,8 @@ return new class extends Migration {
     {
         Schema::create('accad_applies', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->string('application_id')->unique();
+
             // Personal Information
             $table->string('surname', 100);
             $table->string('full_name', 100);
@@ -34,6 +36,10 @@ return new class extends Migration {
 
             // Passport Photo
             $table->string('passport_photo_url')->nullable();
+
+            //coursee information
+            $table->string('course', 100);
+            $table->string('sub_course', 100)->nullable();
 
             // Application Status
             $table->enum('application_status', ['pending', 'approved', 'rejected'])->default('pending');

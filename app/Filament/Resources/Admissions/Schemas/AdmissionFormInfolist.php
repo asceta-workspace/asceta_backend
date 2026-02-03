@@ -16,6 +16,9 @@ class AdmissionFormInfolist
                 \Filament\Schemas\Components\Section::make('Personal Information')
                     ->columns(2)
                     ->schema([
+                        TextEntry::make('application_id')
+                            ->label('Application ID')
+                            ->copyable(),
                         TextEntry::make('surname'),
                         TextEntry::make('full_name'),
                         TextEntry::make('sex'),

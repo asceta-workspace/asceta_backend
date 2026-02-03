@@ -51,7 +51,9 @@ class AdmissionFormController extends Controller
             $application->fill($request->except(['passport_photo', 'result_file']));
         } else {
             // Create new
-            $application = new \App\Models\AdmissionForm($request->except(['passport_photo', 'result_file']));
+            $data = $request->except(['passport_photo', 'result_file']);
+            $data['application_id'] = $this->generateApplicationId();
+            $application = new \App\Models\AdmissionForm($data);
         }
 
         // Handle Passport Upload
@@ -87,5 +89,13 @@ class AdmissionFormController extends Controller
             'application' => $application,
             'completed' => $application->paid,
         ], 200);
+    }
+
+    private function generateApplicationId()
+    {
+        $year = date('Y');
+        $count = \App\Models\AdmissionForm::whereYear('created_at', $year)->count();
+        $number = str_pad($count + 1, 5, '0', STR_PAD_LEFT);
+        return "ASCETA/{$year}/{$number}";
     }
 }

@@ -16,18 +16,21 @@ class EventForm
     {
         return $schema
             ->components([
-                    TextInput::make('title')
-                        ->required(),
-                    RichEditor::make('description')
-                        ->required()
-                        ->columnSpanFull(),
-                    DateTimePicker::make('event_date')
-                        ->required(),
-                    TextInput::make('location'),
-                    FileUpload::make('image_url')
-                        ->image(),
-                    Hidden::make('created_by_id')
-                        ->default(fn() => auth()->id()),
-                ]);
+                TextInput::make('title')
+                    ->required(),
+                RichEditor::make('description')
+                    ->required()
+                    ->columnSpanFull(),
+                DateTimePicker::make('event_date')
+                    ->required(),
+                TextInput::make('location'),
+                FileUpload::make('image_url')
+                    ->label('Event Image')
+                    ->disk('public')
+                    ->directory('events')
+                    ->image(),
+                Hidden::make('created_by_id')
+                    ->default(fn() => auth()->id()),
+            ]);
     }
 }

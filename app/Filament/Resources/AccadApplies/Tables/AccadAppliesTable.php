@@ -18,32 +18,35 @@ class AccadAppliesTable
     {
         return $table
             ->columns([
-                    TextColumn::make('full_name')
-                        ->searchable(),
-                    TextColumn::make('email')
-                        ->label('Email address')
-                        ->searchable(),
-                    TextColumn::make('phone_number')
-                        ->searchable(),
-                    TextColumn::make('state_of_origin')
-                        ->searchable(),
-                    TextColumn::make('application_status')
-                        ->badge(),
-                    IconColumn::make('paid')
-                        ->boolean(),
-                    TextColumn::make('created_at')
-                        ->dateTime()
-                        ->sortable(),
-                ])
+                TextColumn::make('application_id')
+                    ->searchable()
+                    ->copyable(),
+                TextColumn::make('full_name')
+                    ->searchable(),
+                TextColumn::make('email')
+                    ->label('Email address')
+                    ->searchable(),
+                TextColumn::make('phone_number')
+                    ->searchable(),
+                TextColumn::make('state_of_origin')
+                    ->searchable(),
+                TextColumn::make('application_status')
+                    ->badge(),
+                IconColumn::make('paid')
+                    ->boolean(),
+                TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable(),
+            ])
             ->filters([
-                    SelectFilter::make('application_status')
-                        ->options(['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected']),
-                    TernaryFilter::make('paid'),
-                ])
+                SelectFilter::make('application_status')
+                    ->options(['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected']),
+                TernaryFilter::make('paid'),
+            ])
             ->recordActions([
-                    ViewAction::make(),
-                ])
+                ViewAction::make(),
+            ])
             ->toolbarActions([
-                ]);
+            ]);
     }
 }

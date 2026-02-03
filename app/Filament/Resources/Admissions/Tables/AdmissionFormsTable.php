@@ -16,6 +16,9 @@ class AdmissionFormsTable
     {
         return $table
             ->columns([
+                TextColumn::make('application_id')
+                    ->searchable()
+                    ->copyable(),
                 TextColumn::make('full_name')
                     ->searchable()
                     ->sortable(),

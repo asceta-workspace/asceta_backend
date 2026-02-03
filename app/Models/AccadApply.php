@@ -11,6 +11,7 @@ class AccadApply extends Model
     use HasFactory, HasUuids;
 
     protected $fillable = [
+        'application_id',
         'surname',
         'full_name',
         'sex',
@@ -26,6 +27,8 @@ class AccadApply extends Model
         'next_of_kin_phone',
         'next_of_kin_address',
         'passport_photo_url',
+        'course',
+        'sub_course',
         'application_status',
         'payment_id',
         'paid',

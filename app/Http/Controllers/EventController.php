@@ -13,7 +13,13 @@ class EventController extends Controller
     {
         $events = Event::with('createdBy:id,first_name,last_name')
             ->orderBy('event_date', 'asc')
-            ->get();
+            ->get()
+            ->map(function ($event) {
+                if ($event->image_url) {
+                    $event->image_url = asset('storage/' . $event->image_url);
+                }
+                return $event;
+            });
         return response()->json($events);
     }
 
@@ -23,6 +29,10 @@ class EventController extends Controller
 
         if (!$event) {
             return response()->json(['message' => 'Event not found'], 404);
+        }
+
+        if ($event->image_url) {
+            $event->image_url = asset('storage/' . $event->image_url);
         }
 
         return response()->json($event);
@@ -44,6 +54,10 @@ class EventController extends Controller
             'image_url' => $request->imageUrl ?? $request->image_url,
             'created_by_id' => $request->user()->id,
         ]);
+
+        if ($event->image_url) {
+            $event->image_url = asset('storage/' . $event->image_url);
+        }
 
         return response()->json($event, 201);
     }
@@ -71,6 +85,10 @@ class EventController extends Controller
         }
 
         $event->update($updateData);
+
+        if ($event->image_url) {
+            $event->image_url = asset('storage/' . $event->image_url);
+        }
 
         return response()->json($event);
     }

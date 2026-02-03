@@ -12,6 +12,7 @@ return new class extends Migration {
     {
         Schema::create('admission_forms', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->string('application_id')->unique();
 
             // Personal Information
             $table->string('surname');

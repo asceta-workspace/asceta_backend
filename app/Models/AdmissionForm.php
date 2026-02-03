@@ -9,6 +9,7 @@ class AdmissionForm extends Model
     use \Illuminate\Database\Eloquent\Concerns\HasUuids;
 
     protected $fillable = [
+        'application_id',
         'surname',
         'full_name',
         'sex',

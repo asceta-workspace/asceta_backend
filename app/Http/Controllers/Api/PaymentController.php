@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PaymentSuccessMail;
 
 class PaymentController extends Controller
 {
@@ -140,13 +142,30 @@ class PaymentController extends Controller
                     $payment->status = 'success';
                     $payment->save();
 
-                    // Update Form Status
-                    $this->updateFormStatus($payment->id);
+                    // Update Form Status and get updated form info
+                    $formInfo = $this->updateFormStatus($payment->id);
+
+                    if ($formInfo) {
+                        // Send Email
+                        try {
+                            Mail::to($payment->customer_email)->send(new PaymentSuccessMail(
+                                $formInfo['name'],
+                                $formInfo['application_id'],
+                                $txnRef,
+                                $payment->amount,
+                                $formInfo['type']
+                            ));
+                        } catch (\Exception $e) {
+                            Log::error('Failed to send payment success email: ' . $e->getMessage());
+                        }
+                    }
 
                     return response()->json([
                         'status' => 'success',
                         'message' => 'Payment approved',
-                        'data' => $payment
+                        'data' => array_merge($payment->toArray(), [
+                            'application_id' => $formInfo ? $formInfo['application_id'] : null
+                        ])
                     ]);
                 } else {
                     $payment->status = 'failed';
@@ -192,20 +211,34 @@ class PaymentController extends Controller
 
         $accad = AccadApply::where('payment_id', $paymentId)->first();
         if ($accad) {
-            $accad->update(['paid' => true, 'paid_at' => now(), 'application_status' => 'pending']); // or approved?
-            return;
+            $accad->update(['paid' => true, 'paid_at' => now(), 'application_status' => 'pending']);
+            return [
+                'name' => $accad->full_name ?? ($accad->surname . ' ' . $accad->first_name),
+                'application_id' => $accad->application_id,
+                'type' => 'ACCAD'
+            ];
         }
 
         $nce = NceForm::where('payment_id', $paymentId)->first();
         if ($nce) {
             $nce->update(['paid' => true, 'paid_at' => now(), 'application_status' => 'pending']);
-            return;
+            return [
+                'name' => $nce->full_name,
+                'application_id' => $nce->application_id,
+                'type' => 'NCE'
+            ];
         }
 
         $admission = AdmissionForm::where('payment_id', $paymentId)->first();
         if ($admission) {
             $admission->update(['paid' => true, 'paid_at' => now(), 'application_status' => 'pending']);
-            return;
+            return [
+                'name' => $admission->full_name,
+                'application_id' => $admission->application_id,
+                'type' => 'Admission'
+            ];
         }
+
+        return null;
     }
 }

@@ -60,6 +60,16 @@ Route::prefix('accadd')->group(function () {
     Route::patch('/application/{id}/status', [App\Http\Controllers\Accadd\ApplicationController::class, 'updateApplicationStatus']);
 });
 
+Route::prefix('csitm')->group(function () {
+    // Application routes
+    Route::post('/application/submit', [App\Http\Controllers\Cstim\ApplicationController::class, 'submitApplication']);
+    Route::get('/application/search/{email}', [App\Http\Controllers\Cstim\ApplicationController::class, 'searchApplicationByEmail']);
+    Route::match(['put', 'post'], '/application/{id}', [App\Http\Controllers\Cstim\ApplicationController::class, 'updateApplication']);
+    Route::get('/application/all', [App\Http\Controllers\Cstim\ApplicationController::class, 'getAllApplications']);
+    Route::get('/application/{id}', [App\Http\Controllers\Cstim\ApplicationController::class, 'getApplicationById']);
+    Route::patch('/application/{id}/status', [App\Http\Controllers\Cstim\ApplicationController::class, 'updateApplicationStatus']);
+});
+
 Route::prefix('admission')->group(function () {
     Route::post('/apply', [\App\Http\Controllers\Api\AdmissionFormController::class, 'submit']);
     Route::get('/application/search/{email}', [\App\Http\Controllers\Api\AdmissionFormController::class, 'searchByEmail']);
@@ -80,13 +90,23 @@ Route::prefix('payment')->group(function () {
     Route::post('/verify', [\App\Http\Controllers\Api\PaymentController::class, 'verify']);
 });
 
+Route::prefix('academic-schools')->group(function () {
+    Route::get('/', [App\Http\Controllers\AcademicSchoolController::class, 'index']);
+    Route::get('/{id}', [App\Http\Controllers\AcademicSchoolController::class, 'show']);
+});
+
+Route::prefix('management')->group(function () {
+    Route::get('/', [App\Http\Controllers\ManagementMemberController::class, 'index']);
+    Route::get('/{id}', [App\Http\Controllers\ManagementMemberController::class, 'show']);
+});
+
 Route::get('/health', function () {
     return response()->json([
         'status' => 'ok',
         'message' => 'ASCETA API is running',
         'databases' => [
             'mysql' => [
-                'connected' => true, // Laravel handles connection check implicitly usually, but we can return true
+                'connected' => true,
                 'error' => null
             ]
         ]

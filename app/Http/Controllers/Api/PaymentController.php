@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\AccadApply;
+use App\Models\CsitmApply;
 use App\Models\NceForm;
 use App\Models\AdmissionForm;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class PaymentController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
-            'form_type' => 'required|in:accad,nce,admission',
+            'form_type' => 'required|in:accad,nce,admission,csitm',
             'form_id' => 'required|uuid',
             'callback_url' => 'sometimes|url'
         ]);
@@ -56,6 +57,7 @@ class PaymentController extends Controller
         // Map form_type to Model Class
         $paymentableType = match ($request->form_type) {
             'accad' => \App\Models\AccadApply::class,
+            'csitm' => \App\Models\CsitmApply::class,
             'nce' => \App\Models\NceForm::class,
             'admission' => \App\Models\AdmissionForm::class,
             default => null,
@@ -193,6 +195,9 @@ class PaymentController extends Controller
             case 'accad':
                 AccadApply::where('id', $formId)->update(['payment_id' => $paymentId]);
                 break;
+            case 'csitm':
+                CsitmApply::where('id', $formId)->update(['payment_id' => $paymentId]);
+                break;
             case 'nce':
                 NceForm::where('id', $formId)->update(['payment_id' => $paymentId]);
                 break;
@@ -216,6 +221,16 @@ class PaymentController extends Controller
                 'name' => $accad->full_name ?? ($accad->surname . ' ' . $accad->first_name),
                 'application_id' => $accad->application_id,
                 'type' => 'ACCAD'
+            ];
+        }
+
+        $csitm = CsitmApply::where('payment_id', $paymentId)->first();
+        if ($csitm) {
+            $csitm->update(['paid' => true, 'paid_at' => now(), 'application_status' => 'pending']);
+            return [
+                'name' => $csitm->full_name ?? ($csitm->surname . ' ' . $csitm->first_name),
+                'application_id' => $csitm->application_id,
+                'type' => 'CSITM'
             ];
         }
 

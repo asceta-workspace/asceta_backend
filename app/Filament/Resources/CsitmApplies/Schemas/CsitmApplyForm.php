@@ -1,15 +1,16 @@
 <?php
 
-namespace App\Filament\Resources\Nces\Schemas;
+namespace App\Filament\Resources\CsitmApplies\Schemas;
 
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
-class NceFormForm
+class CsitmApplyForm
 {
     public static function configure(Schema $schema): Schema
     {
@@ -19,9 +20,11 @@ class NceFormForm
                     ->required(),
                 TextInput::make('full_name')
                     ->required(),
-                TextInput::make('sex')
+                Select::make('sex')
+                    ->options(['male' => 'Male', 'female' => 'Female'])
                     ->required(),
-                TextInput::make('marital_status')
+                Select::make('marital_status')
+                    ->options(['single' => 'Single', 'married' => 'Married', 'divorced' => 'Divorced', 'widowed' => 'Widowed'])
                     ->required(),
                 DatePicker::make('date_of_birth')
                     ->required(),
@@ -49,15 +52,18 @@ class NceFormForm
                 Textarea::make('next_of_kin_address')
                     ->required()
                     ->columnSpanFull(),
-                TextInput::make('course_choice')
+                TextInput::make('passport_photo_url')
+                    ->url(),
+                Select::make('course')
+                    ->options([
+                        'Information Technology and Systems Management' => 'Information Technology and Systems Management',
+                        'Cybersecurity and Digital Safety' => 'Cybersecurity and Digital Safety',
+                    ])
                     ->required(),
-                TextInput::make('exam_type')
+                Select::make('application_status')
+                    ->options(['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'])
+                    ->default('pending')
                     ->required(),
-                TextInput::make('passport_photo_path'),
-                TextInput::make('result_file_path'),
-                TextInput::make('application_status')
-                    ->required()
-                    ->default('pending'),
                 Toggle::make('paid')
                     ->required(),
                 DateTimePicker::make('paid_at'),

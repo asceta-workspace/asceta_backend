@@ -45,6 +45,7 @@ return [
         'accad' => env('PAYMENT_ACCAD', 3000),
         'nce' => env('PAYMENT_NCE', 3000),
         'admission' => env('PAYMENT_ADMISSION', 3000),
+        'csitm' => env('PAYMENT_CSITM', 3000),
     ]
 
 ];

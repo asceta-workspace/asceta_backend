@@ -16,34 +16,36 @@ class NewsTable
     {
         return $table
             ->columns([
-                    TextColumn::make('title')
-                        ->searchable(),
-                    ImageColumn::make('image_url'),
-                    TextColumn::make('category')
-                        ->searchable(),
-                    TextColumn::make('status')
-                        ->badge(),
-                    TextColumn::make('publish_date')
-                        ->dateTime()
-                        ->sortable(),
-                    TextColumn::make('author.first_name')
-                        ->label('Author')
-                        ->searchable(),
-                    TextColumn::make('created_at')
-                        ->dateTime()
-                        ->sortable(),
-                ])
+                ImageColumn::make('image_url')
+                    ->disk('public'),
+
+                TextColumn::make('title')
+                    ->searchable(),
+                TextColumn::make('category')
+                    ->searchable(),
+                TextColumn::make('status')
+                    ->badge(),
+                TextColumn::make('publish_date')
+                    ->dateTime()
+                    ->sortable(),
+                TextColumn::make('author.first_name')
+                    ->label('Author')
+                    ->searchable(),
+                TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable(),
+            ])
             ->filters([
-                    SelectFilter::make('status')
-                        ->options(['draft' => 'Draft', 'published' => 'Published']),
-                ])
+                SelectFilter::make('status')
+                    ->options(['draft' => 'Draft', 'published' => 'Published']),
+            ])
             ->recordActions([
-                    EditAction::make(),
-                ])
+                EditAction::make(),
+            ])
             ->toolbarActions([
-                    BulkActionGroup::make([
-                        DeleteBulkAction::make(),
-                    ]),
-                ]);
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
     }
 }

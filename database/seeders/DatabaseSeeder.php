@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             NewsSeeder::class,
             EventSeeder::class,
             PageSeeder::class,
+            CollegeSeeder::class,
+            DepartmentSeeder::class,
         ]);
 
         // Run Filament Shield Command
@@ -27,7 +29,7 @@ class DatabaseSeeder extends Seeder
             '--all' => true,
             '--option' => 'policies_and_permissions',
             '--panel' => 'admin',
-            '--ignore-existing-policies' => true
+            '--ignore-existing-policies' => true,
         ]);
 
         // Assign super_admin role to specific user

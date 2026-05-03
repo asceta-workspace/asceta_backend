@@ -2,19 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\News;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class NewsController extends Controller
 {
-
     public function index()
     {
         $news = News::with('author:id,first_name,last_name')
             ->where('status', 'published')
             ->orderBy('publish_date', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($item) {
+                if ($item->content) {
+                    $item->content = asset('storage/'.$item->content);
+                }
+                if ($item->image_url) {
+                    $item->image_url = asset('storage/'.$item->image_url);
+                }
+
+                return $item;
+            });
+
         return response()->json($news);
     }
 
@@ -22,8 +31,15 @@ class NewsController extends Controller
     {
         $news = News::with('author:id,first_name,last_name')->find($id);
 
-        if (!$news) {
+        if (! $news) {
             return response()->json(['message' => 'News not found'], 404);
+        }
+
+        if ($news->content) {
+            $news->content = asset('storage/'.$news->content);
+        }
+        if ($news->image_url) {
+            $news->image_url = asset('storage/'.$news->image_url);
         }
 
         return response()->json($news);
@@ -54,7 +70,7 @@ class NewsController extends Controller
     {
         $news = News::find($id);
 
-        if (!$news) {
+        if (! $news) {
             return response()->json(['message' => 'News not found'], 404);
         }
 
@@ -87,7 +103,7 @@ class NewsController extends Controller
     {
         $news = News::find($id);
 
-        if (!$news) {
+        if (! $news) {
             return response()->json(['message' => 'News not found'], 404);
         }
 

@@ -1,13 +1,11 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\NewsController;
-use App\Http\Controllers\EventController;
-use App\Http\Controllers\PageController;
-use App\Http\Controllers\AdmissionController;
 use App\Http\Controllers\Accadd\AuthController as AccaddAuthController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PageController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
@@ -90,6 +88,15 @@ Route::prefix('payment')->group(function () {
     Route::post('/verify', [\App\Http\Controllers\Api\PaymentController::class, 'verify']);
 });
 
+Route::prefix('colleges')->group(function () {
+    Route::get('/', [App\Http\Controllers\CollegeController::class, 'index']);
+    Route::get('/{id}', [App\Http\Controllers\CollegeController::class, 'show']);
+});
+
+Route::prefix('departments')->group(function () {
+    Route::get('/{id}', [App\Http\Controllers\DepartmentController::class, 'show']);
+});
+
 Route::prefix('academic-schools')->group(function () {
     Route::get('/', [App\Http\Controllers\AcademicSchoolController::class, 'index']);
     Route::get('/{id}', [App\Http\Controllers\AcademicSchoolController::class, 'show']);
@@ -100,6 +107,8 @@ Route::prefix('management')->group(function () {
     Route::get('/{id}', [App\Http\Controllers\ManagementMemberController::class, 'show']);
 });
 
+Route::get('/gallery', [App\Http\Controllers\GalleryController::class, 'index']);
+
 Route::get('/health', function () {
     return response()->json([
         'status' => 'ok',
@@ -107,8 +116,8 @@ Route::get('/health', function () {
         'databases' => [
             'mysql' => [
                 'connected' => true,
-                'error' => null
-            ]
-        ]
+                'error' => null,
+            ],
+        ],
     ]);
 });

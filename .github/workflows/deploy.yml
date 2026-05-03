@@ -1,0 +1,77 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [ "production" ]
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install SSH Key
+        uses: shimataro/ssh-key-action@v2
+        with:
+          key: ${{ secrets.PROD_SSH_KEY }}
+          known_hosts: unnecessary
+
+      - name: Add Known Hosts
+        run: ssh-keyscan -p ${{ secrets.PROD_PORT }} -H ${{ secrets.PROD_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy on Server
+        run: |
+          ssh -p ${{ secrets.PROD_PORT }} ${{ secrets.PROD_USERNAME }}@${{ secrets.PROD_HOST }} << 'EOF'
+            set -e
+            cd ${{ secrets.PROD_PATH }}
+
+            echo "🚀 Starting Deployment..."
+
+            echo "⬇️  Fetching latest code..."
+            git fetch origin production
+            git reset --hard origin/production
+
+            echo "→ Checking if composer install is needed..."
+            CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -E 'composer\.json|composer\.lock' || true)
+            if [ ! -z "$CHANGED" ]; then
+              echo "✔ Detected changes in composer files. Installing dependencies..."
+              composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+            else
+              echo "✔ No changes in composer files. Skipping composer install."
+            fi
+
+            #echo "📦 Installing PHP dependencies..."
+            #composer install --no-dev --optimize-autoloader
+
+            # echo "📦 Installing Node dependencies..."
+            # npm ci
+
+            # echo "🎨 Building Frontend Assets..."
+            # npm run build
+
+            echo "→ Running Laravel optimization commands..."
+            php artisan optimize:clear
+            php artisan optimize
+
+            echo "🔒 Checking permissions..."
+            if [ ! -f storage/permissions.lock ]; then
+              echo "Setting initial permissions..."
+              chmod -R ug+rwx storage bootstrap/cache
+              touch storage/permissions.lock
+            else
+              echo "Permissions locked. Skipping."
+            fi
+
+            echo "→ Syncing Laravel public folder to Hestia public_html..."
+            # Adjust these two paths to match your server structure
+            LARAVEL_PUBLIC="${{ secrets.PROD_PATH }}/public"
+            HESTIA_PUBLIC="${{ secrets.HESTIA_PATH}}"
+
+            rsync -avz --delete "$LARAVEL_PUBLIC"/ "$HESTIA_PUBLIC"/
+            echo "✔ public_html is now in sync with Laravel's public/ folder."
+
+            echo "✅ Deployment Complete."
+          EOF

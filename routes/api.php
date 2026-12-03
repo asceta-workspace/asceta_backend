@@ -68,6 +68,14 @@ Route::prefix('csitm')->group(function () {
     Route::patch('/application/{id}/status', [App\Http\Controllers\Cstim\ApplicationController::class, 'updateApplicationStatus']);
 });
 
+Route::prefix('recruitment')->group(function () {
+    Route::post('/application/submit', [App\Http\Controllers\Recruitment\ApplicationController::class, 'submitApplication']);
+    Route::get('/application/search/{email}', [App\Http\Controllers\Recruitment\ApplicationController::class, 'searchApplicationByEmail']);
+    Route::get('/application/all', [App\Http\Controllers\Recruitment\ApplicationController::class, 'getAllApplications']);
+    Route::get('/application/{id}', [App\Http\Controllers\Recruitment\ApplicationController::class, 'getApplicationById']);
+    Route::patch('/application/{id}/status', [App\Http\Controllers\Recruitment\ApplicationController::class, 'updateApplicationStatus']);
+});
+
 Route::prefix('admission')->group(function () {
     Route::post('/apply', [\App\Http\Controllers\Api\AdmissionFormController::class, 'submit']);
     Route::get('/application/search/{email}', [\App\Http\Controllers\Api\AdmissionFormController::class, 'searchByEmail']);

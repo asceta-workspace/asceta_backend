@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class RecruitmentApplication extends Model
+{
+    use HasFactory, HasUuids;
+
+    protected $fillable = [
+        'application_id',
+        'surname',
+        'full_name',
+        'sex',
+        'marital_status',
+        'date_of_birth',
+        'phone_number',
+        'email',
+        'state_of_origin',
+        'local_government_area',
+        'permanent_home_address',
+        'next_of_kin_name',
+        'next_of_kin_relationship',
+        'next_of_kin_phone',
+        'next_of_kin_address',
+        'staff_category',
+        'position_applied',
+        'department_or_school',
+        'employment_type',
+        'education_history',
+        'professional_certificates',
+        'work_experience',
+        'skills',
+        'publications',
+        'passport_photo_path',
+        'cv_path',
+        'credentials_path',
+        'id_document_path',
+        'application_status',
+        'admin_remarks',
+        'reviewed_at',
+    ];
+
+    protected $casts = [
+        'date_of_birth' => 'date',
+        'education_history' => 'array',
+        'professional_certificates' => 'array',
+        'work_experience' => 'array',
+        'reviewed_at' => 'datetime',
+    ];
+}

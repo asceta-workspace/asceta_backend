@@ -117,6 +117,15 @@ Route::prefix('management')->group(function () {
 
 Route::get('/gallery', [App\Http\Controllers\GalleryController::class, 'index']);
 
+Route::prefix('contact')->group(function () {
+    Route::post('/submit', [\App\Http\Controllers\Api\ContactMessageController::class, 'submit']);
+});
+
+Route::prefix('sug')->group(function () {
+    Route::get('/', [App\Http\Controllers\SugController::class, 'index']);
+    Route::get('/{id}', [App\Http\Controllers\SugController::class, 'show']);
+});
+
 Route::get('/health', function () {
     return response()->json([
         'status' => 'ok',

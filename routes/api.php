@@ -79,6 +79,16 @@ Route::prefix('recruitment')->group(function () {
     Route::patch('/application/{id}/status', [App\Http\Controllers\Recruitment\ApplicationController::class, 'updateApplicationStatus']);
 });
 
+Route::prefix('pde')->group(function () {
+    // Public Professional Diploma in Education portal (asceta_frontend).
+    Route::get('/status', [App\Http\Controllers\Pde\ApplicationController::class, 'status']);
+    Route::post('/apply', [App\Http\Controllers\Pde\ApplicationController::class, 'submit']);
+    Route::get('/application/search/{email}', [App\Http\Controllers\Pde\ApplicationController::class, 'searchByEmail']);
+    // References look like PDE/2026/00001, so the id segment has to accept slashes.
+    Route::get('/application/{id}', [App\Http\Controllers\Pde\ApplicationController::class, 'show'])->where('id', '.*');
+    Route::patch('/application/{id}/status', [App\Http\Controllers\Pde\ApplicationController::class, 'updateStatus'])->where('id', '.*');
+});
+
 Route::prefix('admission')->group(function () {
     Route::post('/apply', [\App\Http\Controllers\Api\AdmissionFormController::class, 'submit']);
     Route::get('/application/search/{email}', [\App\Http\Controllers\Api\AdmissionFormController::class, 'searchByEmail']);

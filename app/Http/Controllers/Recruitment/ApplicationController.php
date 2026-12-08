@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Recruitment;
 
 use App\Http\Controllers\Controller;
 use App\Models\RecruitmentApplication;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -105,6 +106,22 @@ class ApplicationController extends Controller
     }
 
     /**
+     * Whether the public recruitment portal is currently accepting applications.
+     * GET /api/recruitment/status
+     */
+    public function status()
+    {
+        $open = Setting::boolean('recruitment_open', true);
+
+        return response()->json([
+            'open' => $open,
+            'message' => $open
+                ? null
+                : (Setting::get('recruitment_closed_message') ?: 'Recruitment is currently closed.'),
+        ]);
+    }
+
+    /**
      * Submit an application from the public recruitment portal.
      * POST /api/recruitment/apply
      *
@@ -114,6 +131,13 @@ class ApplicationController extends Controller
      */
     public function submitPublicApplication(Request $request)
     {
+        if (! Setting::boolean('recruitment_open', true)) {
+            return response()->json([
+                'error' => 'Recruitment closed',
+                'message' => Setting::get('recruitment_closed_message') ?: 'Recruitment is currently closed.',
+            ], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'surname' => 'required|string|max:100',
             'firstName' => 'required|string|max:100',

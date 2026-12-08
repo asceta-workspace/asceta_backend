@@ -58,6 +58,9 @@ jobs:
             echo "→ Ensuring the super admin account exists..."
             php artisan db:seed --class=AdminUserSeeder --force
 
+            echo "→ Generating Filament Shield permissions..."
+            php artisan shield:generate --all --panel=admin --ignore-existing-policies --no-interaction || echo "✔ Shield generation skipped."
+
             echo "→ Linking public storage..."
             php artisan storage:link || echo "✔ storage link already exists."
 

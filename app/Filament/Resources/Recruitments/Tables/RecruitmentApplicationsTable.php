@@ -39,6 +39,9 @@ class RecruitmentApplicationsTable
                 TextColumn::make('position_applied')
                     ->label('Position')
                     ->searchable(),
+                TextColumn::make('salary_scale')
+                    ->label('Scale')
+                    ->toggleable(),
                 TextColumn::make('department_or_school')
                     ->label('Department / School')
                     ->searchable()

@@ -47,7 +47,8 @@ class ApplicationController extends Controller
         ]);
 
         if ($validator->fails()) {
-            if ($validator->errors()->has('email')) {
+            // Only a genuine uniqueness clash is a 409; a missing email is a 400.
+            if ($this->hasDuplicateEmailError($validator)) {
                 return response()->json([
                     'error' => 'Duplicate email',
                     'message' => 'An application with this email already exists.',
@@ -101,6 +102,181 @@ class ApplicationController extends Controller
                 'message' => 'An error occurred while submitting the application.',
             ], 500);
         }
+    }
+
+    /**
+     * Submit an application from the public recruitment portal.
+     * POST /api/recruitment/apply
+     *
+     * The public form (asceta_frontend) uses its own field names and collects
+     * a richer set of data than the admin form, so its payload is mapped onto
+     * the recruitment_applications schema here.
+     */
+    public function submitPublicApplication(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'surname' => 'required|string|max:100',
+            'firstName' => 'required|string|max:100',
+            'otherNames' => 'nullable|string|max:100',
+            'gender' => 'required|string|in:Male,Female,male,female',
+            'maritalStatus' => 'nullable|string|in:Single,Married,Other,single,married,other',
+            'dateOfBirth' => 'required|date',
+            'phoneNumber' => 'required|string|max:20',
+            'email' => 'required|email|max:100|unique:recruitment_applications,email',
+            'stateOfOrigin' => 'required|string|max:100',
+            'lga' => 'required|string|max:100',
+            'residentialAddress' => 'required|string',
+            'positionId' => 'nullable|string|max:100',
+            'positionTitle' => 'required|string|max:150',
+            'salaryScale' => 'nullable|string|max:50',
+            'cadre' => 'nullable|string|max:50',
+            'specialization' => 'nullable|string|max:150',
+            'highestQualification' => 'nullable|string|max:150',
+            'institutionAttended' => 'nullable|string|max:200',
+            'graduationYear' => 'nullable|string|max:10',
+            'educationQualification' => 'nullable|string|max:200',
+            'nyscStatus' => 'nullable|string|max:30',
+            'nyscCertificateNo' => 'nullable|string|max:100',
+            'yearsOfExperience' => 'nullable|string|max:50',
+            'professionalBodyDetails' => 'nullable|string',
+            'publicationsSummary' => 'nullable|string',
+            'passportPhoto' => 'nullable|image|max:2048',
+            'cvDocument' => 'nullable|mimes:pdf,doc,docx|max:5120',
+            'credentialsDocument' => 'nullable|mimes:pdf,jpg,jpeg,png|max:10240',
+        ]);
+
+        if ($validator->fails()) {
+            // Only a genuine uniqueness clash is a 409; a missing email is a 400.
+            if ($this->hasDuplicateEmailError($validator)) {
+                return response()->json([
+                    'error' => 'Duplicate email',
+                    'message' => 'An application with this email already exists.',
+                ], 409);
+            }
+
+            return response()->json([
+                'error' => 'Missing required fields',
+                'message' => 'Please fill in all required fields.',
+                'errors' => $validator->errors(),
+            ], 400);
+        }
+
+        try {
+            $input = $validator->validated();
+
+            $staffCategory = $this->mapCadreToStaffCategory($input['cadre'] ?? null);
+
+            $data = [
+                'surname' => $input['surname'],
+                'full_name' => trim(implode(' ', array_filter([
+                    $input['firstName'] ?? null,
+                    $input['otherNames'] ?? null,
+                    $input['surname'] ?? null,
+                ]))),
+                'sex' => strtolower($input['gender']),
+                'marital_status' => strtolower($input['maritalStatus'] ?? 'single'),
+                'date_of_birth' => $input['dateOfBirth'],
+                'phone_number' => $input['phoneNumber'],
+                'email' => $input['email'],
+                'state_of_origin' => $input['stateOfOrigin'],
+                'local_government_area' => $input['lga'],
+                'permanent_home_address' => $input['residentialAddress'],
+                'staff_category' => $staffCategory,
+                'position_applied' => $input['positionTitle'],
+                'position_id' => $input['positionId'] ?? null,
+                'salary_scale' => $input['salaryScale'] ?? null,
+                'department_or_school' => $input['specialization'] ?? null,
+                'nysc_status' => $input['nyscStatus'] ?? null,
+                'nysc_certificate_no' => $input['nyscCertificateNo'] ?? null,
+                'skills' => $input['professionalBodyDetails'] ?? null,
+                'publications' => $input['publicationsSummary'] ?? null,
+                'application_status' => 'pending',
+            ];
+
+            // Fold the flat qualification fields into the JSON columns the
+            // admin panel already renders.
+            $education = array_filter([
+                'institution' => $input['institutionAttended'] ?? null,
+                'qualification' => trim(implode(' — ', array_filter([
+                    $input['highestQualification'] ?? null,
+                    $input['educationQualification'] ?? null,
+                ]))),
+                'year' => $input['graduationYear'] ?? null,
+            ], fn ($value) => filled($value));
+
+            if ($education !== []) {
+                $data['education_history'] = [$education];
+            }
+
+            if (filled($input['yearsOfExperience'] ?? null)) {
+                $data['work_experience'] = [[
+                    'organisation' => null,
+                    'role' => null,
+                    'duration' => $input['yearsOfExperience'],
+                    'responsibilities' => null,
+                ]];
+            }
+
+            $folders = [
+                'passport_photo_path' => 'recruitment/passports',
+                'cv_path' => 'recruitment/cvs',
+                'credentials_path' => 'recruitment/credentials',
+            ];
+
+            foreach ([
+                'passportPhoto' => 'passport_photo_path',
+                'cvDocument' => 'cv_path',
+                'credentialsDocument' => 'credentials_path',
+            ] as $field => $column) {
+                if ($request->hasFile($field)) {
+                    $data[$column] = $request->file($field)->store($folders[$column], 'public');
+                }
+            }
+
+            $data['application_id'] = $this->generateApplicationId($staffCategory);
+
+            $application = RecruitmentApplication::create($data);
+
+            return response()->json([
+                'message' => 'Application submitted successfully',
+                'referenceId' => $application->application_id,
+                'application' => $application,
+            ], 201);
+        } catch (\Exception $e) {
+            report($e);
+
+            return response()->json([
+                'error' => 'Internal server error',
+                'message' => 'An error occurred while submitting the application.',
+            ], 500);
+        }
+    }
+
+    /**
+     * Distinguish "this email is already taken" from "email is missing/invalid".
+     */
+    private function hasDuplicateEmailError(\Illuminate\Contracts\Validation\Validator $validator): bool
+    {
+        foreach ($validator->errors()->get('email') as $message) {
+            if (str_contains(strtolower($message), 'already been taken')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The public form labels its cadres "academic" / "non-teaching".
+     */
+    private function mapCadreToStaffCategory(?string $cadre): string
+    {
+        return match (strtolower(trim((string) $cadre))) {
+            'academic' => 'academic',
+            'non-teaching', 'non_teaching', 'non_academic', 'non-academic' => 'non_academic',
+            'ad_hoc', 'ad-hoc', 'adhoc' => 'ad_hoc',
+            default => 'non_academic',
+        };
     }
 
     /**

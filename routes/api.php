@@ -69,6 +69,8 @@ Route::prefix('csitm')->group(function () {
 });
 
 Route::prefix('recruitment')->group(function () {
+    // Public recruitment portal (asceta_frontend) — its own field names.
+    Route::post('/apply', [App\Http\Controllers\Recruitment\ApplicationController::class, 'submitPublicApplication']);
     Route::post('/application/submit', [App\Http\Controllers\Recruitment\ApplicationController::class, 'submitApplication']);
     Route::get('/application/search/{email}', [App\Http\Controllers\Recruitment\ApplicationController::class, 'searchApplicationByEmail']);
     Route::get('/application/all', [App\Http\Controllers\Recruitment\ApplicationController::class, 'getAllApplications']);

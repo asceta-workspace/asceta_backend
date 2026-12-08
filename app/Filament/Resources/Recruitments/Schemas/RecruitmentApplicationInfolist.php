@@ -75,9 +75,21 @@ class RecruitmentApplicationInfolist
                     ->schema([
                         TextEntry::make('staff_category')->badge(),
                         TextEntry::make('position_applied'),
+                        TextEntry::make('position_id')
+                            ->label('Position ID')
+                            ->placeholder('-'),
+                        TextEntry::make('salary_scale')
+                            ->label('Salary Scale')
+                            ->placeholder('-'),
                         TextEntry::make('department_or_school')
                             ->placeholder('-'),
                         TextEntry::make('employment_type')
+                            ->placeholder('-'),
+                        TextEntry::make('nysc_status')
+                            ->label('NYSC Status')
+                            ->placeholder('-'),
+                        TextEntry::make('nysc_certificate_no')
+                            ->label('NYSC Certificate No.')
                             ->placeholder('-'),
                     ]),
 

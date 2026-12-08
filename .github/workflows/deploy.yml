@@ -52,6 +52,15 @@ jobs:
             # echo "🎨 Building Frontend Assets..."
             # npm run build
 
+            echo "→ Running database migrations..."
+            php artisan migrate --force
+
+            echo "→ Ensuring the super admin account exists..."
+            php artisan db:seed --class=AdminUserSeeder --force
+
+            echo "→ Linking public storage..."
+            php artisan storage:link || echo "✔ storage link already exists."
+
             echo "→ Running Laravel optimization commands..."
             php artisan optimize:clear
             php artisan optimize

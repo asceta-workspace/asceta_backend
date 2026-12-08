@@ -19,7 +19,13 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://localhost:3000', 'http://localhost:3001', 'https://asceta.edu.ng'],
+    'allowed_origins' => [
+        'http://localhost:3000',
+        'http://localhost:3001',
+        'http://localhost:5173',
+        'https://asceta.edu.ng',
+        'https://www.asceta.edu.ng',
+    ],
 
     'allowed_origins_patterns' => [],
 

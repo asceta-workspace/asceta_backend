@@ -464,17 +464,20 @@ class DepartmentSeeder extends Seeder
                 continue;
             }
 
+            // firstOrCreate keeps this safe to run on every deploy.
             foreach ($deptList as $dept) {
-                Department::create([
-                    'college_id' => $college->id,
-                    'name' => $dept['name'],
-                    'slug' => Str::slug($dept['name']),
-                    'about' => $dept['about'],
-                    'hod_name' => $dept['hod_name'],
-                    'hod_about' => $dept['hod_about'],
-                    'adm_requirements' => $dept['adm_requirements'],
-                    'dept_curriculum' => $dept['dept_curriculum'],
-                ]);
+                Department::firstOrCreate(
+                    ['slug' => Str::slug($dept['name'])],
+                    [
+                        'college_id' => $college->id,
+                        'name' => $dept['name'],
+                        'about' => $dept['about'],
+                        'hod_name' => $dept['hod_name'],
+                        'hod_about' => $dept['hod_about'],
+                        'adm_requirements' => $dept['adm_requirements'],
+                        'dept_curriculum' => $dept['dept_curriculum'],
+                    ]
+                );
             }
         }
     }

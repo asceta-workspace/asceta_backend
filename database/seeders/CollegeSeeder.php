@@ -43,14 +43,17 @@ class CollegeSeeder extends Seeder
             ],
         ];
 
+        // firstOrCreate keeps this safe to run on every deploy.
         foreach ($colleges as $data) {
-            College::create([
-                'name' => $data['name'],
-                'slug' => Str::slug($data['name']),
-                'about' => $data['about'],
-                'dean_name' => $data['dean_name'],
-                'dean_about' => $data['dean_about'],
-            ]);
+            College::firstOrCreate(
+                ['slug' => Str::slug($data['name'])],
+                [
+                    'name' => $data['name'],
+                    'about' => $data['about'],
+                    'dean_name' => $data['dean_name'],
+                    'dean_about' => $data['dean_about'],
+                ]
+            );
         }
     }
 }

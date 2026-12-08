@@ -58,6 +58,10 @@ jobs:
             echo "→ Ensuring the super admin account exists..."
             php artisan db:seed --class=AdminUserSeeder --force
 
+            echo "→ Seeding academic content (colleges and departments)..."
+            php artisan db:seed --class=CollegeSeeder --force
+            php artisan db:seed --class=DepartmentSeeder --force
+
             echo "→ Generating Filament Shield permissions..."
             php artisan shield:generate --all --panel=admin --ignore-existing-policies --no-interaction || echo "✔ Shield generation skipped."
 

@@ -16,4 +16,9 @@ class CollegeObserver
     {
         Cache::forget('colleges.list');
     }
+
+    public function deleted(College $college): void
+    {
+        Cache::forget('colleges.list');
+    }
 }

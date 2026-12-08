@@ -214,7 +214,7 @@ class ApplicationController extends Controller
                 'nysc_certificate_no' => $input['nyscCertificateNo'] ?? null,
                 'skills' => $input['professionalBodyDetails'] ?? null,
                 'publications' => $input['publicationsSummary'] ?? null,
-                'application_status' => 'pending',
+                'application_status' => 'submitted',
             ];
 
             // Fold the flat qualification fields into the JSON columns the
@@ -375,10 +375,12 @@ class ApplicationController extends Controller
     {
         $status = $request->input('status');
 
-        if (! $status || ! in_array($status, ['pending', 'shortlisted', 'approved', 'rejected'])) {
+        $allowed = array_keys(RecruitmentApplication::statusOptions());
+
+        if (! $status || ! in_array($status, $allowed, true)) {
             return response()->json([
                 'error' => 'Invalid status',
-                'message' => 'Status must be one of: pending, shortlisted, approved, rejected',
+                'message' => 'Status must be one of: ' . implode(', ', $allowed),
             ], 400);
         }
 

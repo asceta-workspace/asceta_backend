@@ -66,7 +66,7 @@ class RecruitmentPublicApplyTest extends TestCase
         $this->assertSame('CONPCASS 5', $application->salary_scale);
         $this->assertSame('discharged', $application->nysc_status);
         $this->assertSame('NYSC/AB/2019/12345', $application->nysc_certificate_no);
-        $this->assertSame('pending', $application->application_status);
+        $this->assertSame('submitted', $application->application_status);
         $this->assertSame('University of Nigeria, Nsukka', $application->education_history[0]['institution']);
         $this->assertSame('8 years', $application->work_experience[0]['duration']);
     }

@@ -230,13 +230,8 @@ class RecruitmentApplicationForm
                             ->disabled()
                             ->dehydrated(false),
                         Select::make('application_status')
-                            ->options([
-                                'pending' => 'Pending',
-                                'shortlisted' => 'Shortlisted',
-                                'approved' => 'Approved',
-                                'rejected' => 'Rejected',
-                            ])
-                            ->default('pending')
+                            ->options(\App\Models\RecruitmentApplication::statusOptions())
+                            ->default('submitted')
                             ->required(),
                         Textarea::make('admin_remarks')
                             ->label('Admin Remarks')

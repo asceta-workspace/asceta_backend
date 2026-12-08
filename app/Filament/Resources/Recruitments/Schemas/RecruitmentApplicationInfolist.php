@@ -22,14 +22,10 @@ class RecruitmentApplicationInfolist
                             ->label('Application ID')
                             ->copyable(),
                         TextEntry::make('application_status')
+                            ->label('Status')
                             ->badge()
-                            ->color(fn (string $state): string => match ($state) {
-                                'pending' => 'gray',
-                                'shortlisted' => 'info',
-                                'approved' => 'success',
-                                'rejected' => 'danger',
-                                default => 'gray',
-                            }),
+                            ->formatStateUsing(fn (string $state): string => \App\Models\RecruitmentApplication::statusOptions()[$state] ?? $state)
+                            ->color(fn (string $state): string => \App\Models\RecruitmentApplication::statusColor($state)),
                         TextEntry::make('admin_remarks')
                             ->label('Admin Remarks')
                             ->columnSpanFull()

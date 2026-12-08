@@ -48,6 +48,36 @@ class RecruitmentApplication extends Model
         'reviewed_at',
     ];
 
+    /**
+     * Every status an application can be moved through, in workflow order.
+     *
+     * @return array<string, string>
+     */
+    public static function statusOptions(): array
+    {
+        return [
+            'submitted' => 'Submitted',
+            'pending' => 'Pending',
+            'under_review' => 'Under Review',
+            'shortlisted' => 'Shortlisted',
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+        ];
+    }
+
+    public static function statusColor(string $state): string
+    {
+        return match ($state) {
+            'submitted' => 'gray',
+            'pending' => 'warning',
+            'under_review' => 'info',
+            'shortlisted' => 'primary',
+            'approved' => 'success',
+            'rejected' => 'danger',
+            default => 'gray',
+        };
+    }
+
     protected $casts = [
         'date_of_birth' => 'date',
         'education_history' => 'array',

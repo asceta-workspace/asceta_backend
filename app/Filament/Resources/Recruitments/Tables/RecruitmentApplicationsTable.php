@@ -11,7 +11,9 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -51,14 +53,15 @@ class RecruitmentApplicationsTable
                 TextColumn::make('state_of_origin')
                     ->searchable()
                     ->toggleable(),
-                TextColumn::make('application_status')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'pending' => 'gray',
-                        'shortlisted' => 'info',
-                        'approved' => 'success',
-                        'rejected' => 'danger',
-                        default => 'gray',
+                SelectColumn::make('application_status')
+                    ->label('Status')
+                    ->options(RecruitmentApplication::statusOptions())
+                    ->selectablePlaceholder(false)
+                    ->afterStateUpdated(function (RecruitmentApplication $record): void {
+                        // Stamp the review time the first time a human moves it on.
+                        if (in_array($record->application_status, ['under_review', 'shortlisted', 'approved', 'rejected'], true)) {
+                            $record->forceFill(['reviewed_at' => now()])->saveQuietly();
+                        }
                     }),
                 TextColumn::make('created_at')
                     ->label('Submitted')
@@ -80,12 +83,8 @@ class RecruitmentApplicationsTable
                         'contract' => 'Contract',
                     ]),
                 SelectFilter::make('application_status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'shortlisted' => 'Shortlisted',
-                        'approved' => 'Approved',
-                        'rejected' => 'Rejected',
-                    ]),
+                    ->label('Status')
+                    ->options(RecruitmentApplication::statusOptions()),
             ])
             ->recordActions([
                 ViewAction::make(),
@@ -99,6 +98,29 @@ class RecruitmentApplicationsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('setStatus')
+                        ->label('Change status')
+                        ->icon(Heroicon::OutlinedArrowPath)
+                        ->form([
+                            Select::make('application_status')
+                                ->label('New status')
+                                ->options(RecruitmentApplication::statusOptions())
+                                ->required(),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            $status = $data['application_status'];
+
+                            $records->each(function (RecruitmentApplication $record) use ($status): void {
+                                $record->application_status = $status;
+
+                                if (in_array($status, ['under_review', 'shortlisted', 'approved', 'rejected'], true)) {
+                                    $record->reviewed_at = now();
+                                }
+
+                                $record->save();
+                            });
+                        })
+                        ->deselectRecordsAfterCompletion(),
                     BulkAction::make('downloadCsv')
                         ->label('Download selected (CSV)')
                         ->icon(Heroicon::OutlinedArrowDownTray)

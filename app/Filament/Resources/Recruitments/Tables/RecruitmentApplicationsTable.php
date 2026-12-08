@@ -2,14 +2,20 @@
 
 namespace App\Filament\Resources\Recruitments\Tables;
 
+use App\Filament\Resources\Recruitments\Actions\DownloadRecruitmentApplications;
+use App\Models\RecruitmentApplication;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Collection;
 
 class RecruitmentApplicationsTable
 {
@@ -81,10 +87,24 @@ class RecruitmentApplicationsTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                Action::make('download')
+                    ->label('Download')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->color('gray')
+                    ->action(fn (RecruitmentApplication $record) => DownloadRecruitmentApplications::single($record)),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('downloadCsv')
+                        ->label('Download selected (CSV)')
+                        ->icon(Heroicon::OutlinedArrowDownTray)
+                        ->color('gray')
+                        ->deselectRecordsAfterCompletion()
+                        ->action(fn (Collection $records) => DownloadRecruitmentApplications::csv(
+                            $records,
+                            'recruitment-applications-' . now()->format('Y-m-d-His') . '.csv'
+                        )),
                     DeleteBulkAction::make(),
                 ]),
             ]);

@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Recruitment;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ApplicationReceivedEmail;
+use App\Mail\RecruitmentApplicationReceivedEmail;
 use App\Models\RecruitmentApplication;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -260,6 +263,18 @@ class ApplicationController extends Controller
             $data['application_id'] = $this->generateApplicationId($staffCategory);
 
             $application = RecruitmentApplication::create($data);
+
+            try {
+                Mail::to($application->email)->send(new RecruitmentApplicationReceivedEmail(
+                    applicantName: $application->full_name,
+                    applicationNumber: $application->application_id,
+                    jobTitle: $application->position_applied,
+                    department: $application->department_or_school ?? '-',
+                    applicationDate: $application->created_at->format('F j, Y'),
+                ));
+            } catch (\Throwable $e) {
+                report($e);
+            }
 
             return response()->json([
                 'message' => 'Application submitted successfully',

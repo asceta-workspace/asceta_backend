@@ -32,6 +32,7 @@ class AccadAppliesTable
                 TextColumn::make('state_of_origin')
                     ->searchable(),
                 TextColumn::make('application_status')
+                    ->label('Status')
                     ->badge(),
                 IconColumn::make('paid')
                     ->boolean(),

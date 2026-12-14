@@ -28,6 +28,7 @@ class AdmissionFormsTable
                 TextColumn::make('phone_number')
                     ->searchable(),
                 TextColumn::make('application_status')
+                    ->label('Status')
                     ->badge()
                     ->color(fn(string $state): string => match ($state) {
                         'pending' => 'gray',

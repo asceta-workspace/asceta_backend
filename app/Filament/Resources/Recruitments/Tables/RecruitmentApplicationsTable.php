@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Recruitments\Tables;
 
 use App\Filament\Resources\Recruitments\Actions\DownloadRecruitmentApplications;
+use App\Mail\ApplicationStatusEmail;
 use App\Models\RecruitmentApplication;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -18,6 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Mail;
 
 class RecruitmentApplicationsTable
 {
@@ -94,6 +96,16 @@ class RecruitmentApplicationsTable
                     ->icon(Heroicon::OutlinedArrowDownTray)
                     ->color('gray')
                     ->action(fn (RecruitmentApplication $record) => DownloadRecruitmentApplications::single($record)),
+                Action::make('emailApplicant')
+                    ->label('Email applicant')
+                    ->icon(Heroicon::OutlinedEnvelope)
+                    ->action(function (RecruitmentApplication $record): void {
+                        Mail::to($record->email)->send(new ApplicationStatusEmail(
+                            fullName: $record->full_name,
+                            applicationId: $record->application_id,
+                            statusLabel: RecruitmentApplication::statusOptions()[$record->application_status] ?? $record->application_status,
+                        ));
+                    }),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

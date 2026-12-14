@@ -29,6 +29,7 @@ class NceFormsTable
                 TextColumn::make('exam_type')
                     ->badge(),
                 TextColumn::make('application_status')
+                    ->label('Status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'pending' => 'gray',

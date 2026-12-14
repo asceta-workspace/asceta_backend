@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pde\Tables;
 
 use App\Filament\Resources\Pde\Actions\DownloadPdeApplications;
+use App\Mail\ApplicationStatusEmail;
 use App\Models\PdeApplication;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -18,6 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Mail;
 
 class PdeApplicationsTable
 {
@@ -93,6 +95,16 @@ class PdeApplicationsTable
                     ->icon(Heroicon::OutlinedArrowDownTray)
                     ->color('gray')
                     ->action(fn (PdeApplication $record) => DownloadPdeApplications::single($record)),
+                Action::make('emailApplicant')
+                    ->label('Email applicant')
+                    ->icon(Heroicon::OutlinedEnvelope)
+                    ->action(function (PdeApplication $record): void {
+                        Mail::to($record->email)->send(new ApplicationStatusEmail(
+                            fullName: $record->full_name,
+                            applicationId: $record->application_id,
+                            statusLabel: PdeApplication::statusOptions()[$record->application_status] ?? $record->application_status,
+                        ));
+                    }),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

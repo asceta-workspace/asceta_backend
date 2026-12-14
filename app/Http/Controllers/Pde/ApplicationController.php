@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Pde;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ApplicationReceivedEmail;
 use App\Models\PdeApplication;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -111,6 +113,15 @@ class ApplicationController extends Controller
         }
 
         $application = PdeApplication::create($data);
+
+        try {
+            Mail::to($application->email)->send(new ApplicationReceivedEmail(
+                fullName: $application->full_name,
+                applicationId: $application->application_id,
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json([
             'message' => 'Application submitted successfully',

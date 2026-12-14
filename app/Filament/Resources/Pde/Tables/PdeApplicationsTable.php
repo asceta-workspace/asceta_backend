@@ -132,6 +132,27 @@ class PdeApplicationsTable
                             });
                         })
                         ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('emailApplicants')
+                        ->label('Email applicants')
+                        ->icon(Heroicon::OutlinedEnvelope)
+                        ->requiresConfirmation()
+                        ->action(function (Collection $records): void {
+                            $records->each(function (PdeApplication $record): void {
+                                if (empty($record->email)) {
+                                    return;
+                                }
+                                try {
+                                    Mail::to($record->email)->send(new ApplicationStatusEmail(
+                                        fullName: $record->full_name,
+                                        applicationId: $record->application_id,
+                                        statusLabel: PdeApplication::statusOptions()[$record->application_status] ?? $record->application_status,
+                                    ));
+                                } catch (\Throwable $e) {
+                                    report($e);
+                                }
+                            });
+                        })
+                        ->deselectRecordsAfterCompletion(),
                     BulkAction::make('downloadCsv')
                         ->label('Download selected (CSV)')
                         ->icon(Heroicon::OutlinedArrowDownTray)

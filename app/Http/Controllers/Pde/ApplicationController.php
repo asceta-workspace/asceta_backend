@@ -119,6 +119,7 @@ class ApplicationController extends Controller
                 fullName: $application->full_name,
                 applicationId: $application->application_id,
             ));
+            $application->forceFill(['confirmation_email_sent_at' => now()])->saveQuietly();
         } catch (\Throwable $e) {
             report($e);
         }

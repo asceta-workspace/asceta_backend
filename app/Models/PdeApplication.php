@@ -42,6 +42,7 @@ class PdeApplication extends Model
         'transcript_path',
         'lga_identification_path',
         'application_status',
+        'confirmation_email_sent_at',
         'admin_remarks',
         'reviewed_at',
     ];
@@ -49,6 +50,7 @@ class PdeApplication extends Model
     protected $casts = [
         'date_of_birth' => 'date',
         'reviewed_at' => 'datetime',
+        'confirmation_email_sent_at' => 'datetime',
     ];
 
     public function getFullNameAttribute(): string

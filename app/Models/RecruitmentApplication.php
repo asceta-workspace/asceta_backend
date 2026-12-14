@@ -44,6 +44,7 @@ class RecruitmentApplication extends Model
         'credentials_path',
         'id_document_path',
         'application_status',
+        'confirmation_email_sent_at',
         'admin_remarks',
         'reviewed_at',
     ];
@@ -84,5 +85,6 @@ class RecruitmentApplication extends Model
         'professional_certificates' => 'array',
         'work_experience' => 'array',
         'reviewed_at' => 'datetime',
+        'confirmation_email_sent_at' => 'datetime',
     ];
 }

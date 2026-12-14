@@ -272,6 +272,7 @@ class ApplicationController extends Controller
                     department: $application->department_or_school ?? '-',
                     applicationDate: $application->created_at->format('F j, Y'),
                 ));
+                $application->forceFill(['confirmation_email_sent_at' => now()])->saveQuietly();
             } catch (\Throwable $e) {
                 report($e);
             }

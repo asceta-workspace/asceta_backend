@@ -40,7 +40,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->navigationItems([
-                NavigationItem::make('Laravel Backend')
+                NavigationItem::make('Status & Email')
                     ->url('https://github.com/asceta-workspace/asceta_backend')
                     ->icon(Heroicon::OutlinedLink),
             ])

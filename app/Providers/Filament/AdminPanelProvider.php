@@ -41,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationItems([
                 NavigationItem::make('Status & Email')
-                    ->url('https://github.com/asceta-workspace/asceta_backend')
+                    ->url('#')
                     ->icon(Heroicon::OutlinedLink),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')

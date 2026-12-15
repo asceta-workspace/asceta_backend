@@ -103,6 +103,16 @@ Route::prefix('newsletter')->group(function () {
     Route::post('/subscribe', [\App\Http\Controllers\Api\NewsletterController::class, 'subscribe']);
 });
 
+Route::prefix('newsletter-publications')->group(function () {
+    Route::get('/', [\App\Http\Controllers\NewsletterPublicationController::class, 'index']);
+    Route::get('/{id}', [\App\Http\Controllers\NewsletterPublicationController::class, 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/', [\App\Http\Controllers\NewsletterPublicationController::class, 'store']);
+        Route::put('/{id}', [\App\Http\Controllers\NewsletterPublicationController::class, 'update']);
+        Route::delete('/{id}', [\App\Http\Controllers\NewsletterPublicationController::class, 'destroy']);
+    });
+});
+
 Route::prefix('payment')->group(function () {
     Route::get('/config/{formType}', [\App\Http\Controllers\Api\PaymentController::class, 'getConfig']);
     Route::post('/initiate', [\App\Http\Controllers\Api\PaymentController::class, 'initiate']);

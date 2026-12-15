@@ -12,7 +12,7 @@ class EventController extends Controller
     public function index()
     {
         $events = Event::with('createdBy:id,first_name,last_name')
-            ->orderBy('event_date', 'asc')
+            ->orderByDesc('created_at')
             ->get()
             ->map(function ($event) {
                 if ($event->image_url) {

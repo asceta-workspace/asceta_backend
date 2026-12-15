@@ -43,6 +43,8 @@ class NewsletterPublicationController extends Controller
             'description' => 'nullable|string',
             'status' => 'nullable|in:draft,published',
             'published_at' => 'nullable|date',
+            'pdf' => 'nullable|file|mimes:pdf|max:20480',
+            'image' => 'nullable|image|max:10240',
         ]);
 
         $validated['status'] ??= 'draft';
@@ -50,6 +52,16 @@ class NewsletterPublicationController extends Controller
         if ($validated['status'] === 'published' && empty($validated['published_at'])) {
             $validated['published_at'] = now();
         }
+
+        if ($request->hasFile('pdf')) {
+            $validated['pdf_path'] = $request->file('pdf')->store('newsletters/pdf', 'public');
+        }
+
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $request->file('image')->store('newsletters/images', 'public');
+        }
+
+        unset($validated['pdf'], $validated['image']);
 
         $publication = NewsletterPublication::create($validated);
 
@@ -65,11 +77,29 @@ class NewsletterPublicationController extends Controller
             'description' => 'nullable|string',
             'status' => 'nullable|in:draft,published',
             'published_at' => 'nullable|date',
+            'pdf' => 'nullable|file|mimes:pdf|max:20480',
+            'image' => 'nullable|image|max:10240',
         ]);
 
         if (($validated['status'] ?? null) === 'published' && empty($validated['published_at'])) {
             $validated['published_at'] = now();
         }
+
+        if ($request->hasFile('pdf')) {
+            if (filled($publication->pdf_path) && Storage::disk('public')->exists($publication->pdf_path)) {
+                Storage::disk('public')->delete($publication->pdf_path);
+            }
+            $validated['pdf_path'] = $request->file('pdf')->store('newsletters/pdf', 'public');
+        }
+
+        if ($request->hasFile('image')) {
+            if (filled($publication->image_path) && Storage::disk('public')->exists($publication->image_path)) {
+                Storage::disk('public')->delete($publication->image_path);
+            }
+            $validated['image_path'] = $request->file('image')->store('newsletters/images', 'public');
+        }
+
+        unset($validated['pdf'], $validated['image']);
 
         $publication->update($validated);
 

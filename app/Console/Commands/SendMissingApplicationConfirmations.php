@@ -55,6 +55,8 @@ $stopOnRateLimit = (bool) $this->option('stop-on-ratelimit');
                 $includeAll,
                 $dryRun,
                 $delayMs,
+                $limit,
+                $stopOnRateLimit,
                 'Recruitment',
             );
         }
@@ -69,6 +71,8 @@ $stopOnRateLimit = (bool) $this->option('stop-on-ratelimit');
                 $includeAll,
                 $dryRun,
                 $delayMs,
+                $limit,
+                $stopOnRateLimit,
                 'PDE',
             );
         }

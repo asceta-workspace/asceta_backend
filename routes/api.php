@@ -90,6 +90,7 @@ Route::prefix('pde')->group(function () {
 });
 
 Route::prefix('admission')->group(function () {
+    Route::get('/status', [\App\Http\Controllers\Api\AdmissionFormController::class, 'status']);
     Route::post('/apply', [\App\Http\Controllers\Api\AdmissionFormController::class, 'submit']);
     Route::get('/application/search/{email}', [\App\Http\Controllers\Api\AdmissionFormController::class, 'searchByEmail']);
 });
@@ -101,6 +102,14 @@ Route::prefix('nce')->group(function () {
 
 Route::prefix('newsletter')->group(function () {
     Route::post('/subscribe', [\App\Http\Controllers\Api\NewsletterController::class, 'subscribe']);
+});
+
+Route::prefix('slides')->group(function () {
+    Route::get('/', [\App\Http\Controllers\HomeSlideController::class, 'index']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/', [\App\Http\Controllers\HomeSlideController::class, 'store']);
+        Route::delete('/{id}', [\App\Http\Controllers\HomeSlideController::class, 'destroy']);
+    });
 });
 
 Route::prefix('newsletter-publications')->group(function () {

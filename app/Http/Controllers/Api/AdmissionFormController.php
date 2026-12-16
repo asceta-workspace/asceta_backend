@@ -3,12 +3,36 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 
 class AdmissionFormController extends Controller
 {
+    /**
+     * Whether the public admission portal is accepting applications.
+     * GET /api/admission/status
+     */
+    public function status()
+    {
+        $open = Setting::boolean('admission_open', true);
+
+        return response()->json([
+            'open' => $open,
+            'message' => $open
+                ? null
+                : (Setting::get('admission_closed_message') ?: 'Admission applications are currently closed.'),
+        ]);
+    }
+
     public function submit(Request $request)
     {
+        if (! Setting::boolean('admission_open', true)) {
+            return response()->json([
+                'error' => 'Admission closed',
+                'message' => Setting::get('admission_closed_message') ?: 'Admission applications are currently closed.',
+            ], 403);
+        }
+
         // Base rules
         $rules = [
             'surname' => 'required|string',

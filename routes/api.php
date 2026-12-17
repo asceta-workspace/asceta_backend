@@ -77,6 +77,7 @@ Route::prefix('recruitment')->group(function () {
     Route::get('/application/all', [App\Http\Controllers\Recruitment\ApplicationController::class, 'getAllApplications']);
     Route::get('/application/{id}', [App\Http\Controllers\Recruitment\ApplicationController::class, 'getApplicationById']);
     Route::patch('/application/{id}/status', [App\Http\Controllers\Recruitment\ApplicationController::class, 'updateApplicationStatus']);
+ Route::middleware('auth:sanctum')->delete('/application/{id}', [App\Http\Controllers\Recruitment\ApplicationController::class, 'destroy']);
 });
 
 Route::prefix('pde')->group(function () {

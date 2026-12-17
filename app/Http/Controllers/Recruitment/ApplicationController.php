@@ -341,6 +341,26 @@ class ApplicationController extends Controller
     }
 
     /**
+     * Delete an application (admin)
+     * DELETE /api/recruitment/application/{id}
+     */
+    public function destroy($id)
+    {
+        $application = RecruitmentApplication::find($id);
+
+        if (! $application) {
+            return response()->json([
+                'error' => 'Application not found',
+                'message' => 'No application found with this ID.',
+            ], 404);
+        }
+
+        $application->delete();
+
+        return response()->json(['message' => 'Application deleted successfully']);
+    }
+
+    /**
      * Search application by email
      * GET /api/recruitment/application/search/{email}
      */

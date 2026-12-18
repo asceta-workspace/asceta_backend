@@ -20,6 +20,9 @@ class AdminExportController
     {
         abort_unless($request->user(), 403);
 
+        // Filament admin only: the panel authenticates against the same user table.
+        abort_unless($request->user()->hasAnyRole(['super_admin', 'admin']), 403);
+
         $filename = 'recruitment-applications-all-' . now()->format('Y-m-d-His') . '.csv';
         $path = tempnam(sys_get_temp_dir(), 'recruit-csv-');
 

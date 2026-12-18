@@ -7,6 +7,7 @@ use App\Mail\ApplicationReceivedEmail;
 use App\Mail\RecruitmentApplicationReceivedEmail;
 use App\Models\RecruitmentApplication;
 use App\Models\Setting;
+use App\Support\RecruitmentApplicationId;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -92,7 +93,7 @@ class ApplicationController extends Controller
                 $data['id_document_path'] = $request->file('id_document')->store($folders['id_document_path'], 'public');
             }
 
-            $application = $this->createWithUniqueApplicationId($data, $data['staff_category']);
+            $application = RecruitmentApplicationId::create($data, $data['staff_category']);
 
             return response()->json([
                 'message' => 'Application submitted successfully',
@@ -260,7 +261,7 @@ class ApplicationController extends Controller
                 }
             }
 
-            $application = $this->createWithUniqueApplicationId($data, $staffCategory);
+            $application = RecruitmentApplicationId::create($data, $staffCategory);
 
             try {
                 Mail::to($application->email)->send(new RecruitmentApplicationReceivedEmail(
@@ -442,49 +443,4 @@ class ApplicationController extends Controller
      * Generate unique application ID
      * Format: RECRUIT/{CATEGORY}/{YEAR}/00001
      */
-    /**
-     * Create the application, retrying with a fresh id if two submissions
-     * picked the same sequence number at the same instant (unique-index race).
-     */
-    private function createWithUniqueApplicationId(array $data, string $staffCategory): RecruitmentApplication
-    {
-        for ($attempt = 1; $attempt <= 5; $attempt++) {
-            $data['application_id'] = $this->generateApplicationId($staffCategory);
-
-            try {
-                return RecruitmentApplication::create($data);
-            } catch (\Illuminate\Database\QueryException $e) {
-                $isApplicationIdClash = ($e->errorInfo[1] ?? null) === 1062
-                    && str_contains($e->getMessage(), 'application_id');
-
-                if (! $isApplicationIdClash || $attempt === 5) {
-                    throw $e;
-                }
-
-                usleep(100000 * $attempt);
-            }
-        }
-
-        throw new \RuntimeException('Could not generate a unique application id');
-    }
-
-    private function generateApplicationId(string $staffCategory): string
-    {
-        $year = date('Y');
-        $prefix = match ($staffCategory) {
-            'academic' => 'ACAD',
-            'non_academic' => 'NONACAD',
-            'ad_hoc' => 'ADHOC',
-            default => 'GEN',
-        };
-        $last = RecruitmentApplication::where('staff_category', $staffCategory)
-            ->where('application_id', 'like', "RECRUIT/{$prefix}/{$year}/%")
-            ->orderByDesc('application_id')
-            ->value('application_id');
-
-        $seq = $last ? (int) substr($last, strrpos($last, '/') + 1) : 0;
-        $number = str_pad($seq + 1, 5, '0', STR_PAD_LEFT);
-
-        return "RECRUIT/{$prefix}/{$year}/{$number}";
-    }
 }

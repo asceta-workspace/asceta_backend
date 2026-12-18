@@ -50,7 +50,7 @@ return [
             'port' => 587,
             'username' => 'noreply@asceta.edu.ng',
             'password' => 'Asceta@222',
-            'timeout' => null,
+            'timeout' => 10,
             'require_tls' => true,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],

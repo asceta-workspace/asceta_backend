@@ -263,18 +263,24 @@ class ApplicationController extends Controller
 
             $application = RecruitmentApplicationId::create($data, $staffCategory);
 
-            try {
-                Mail::to($application->email)->send(new RecruitmentApplicationReceivedEmail(
-                    applicantName: $application->full_name,
-                    applicationNumber: $application->application_id,
-                    jobTitle: $application->position_applied,
-                    department: $application->department_or_school ?? '-',
-                    applicationDate: $application->created_at->format('F j, Y'),
-                ));
-                $application->forceFill(['confirmation_email_sent_at' => now()])->saveQuietly();
-            } catch (\Throwable $e) {
-                report($e);
-            }
+            // Send the confirmation after the response is flushed so a slow
+            // or rate-limited SMTP connection can never stall the applicant's
+            // request (Apache's 30s proxy timeout would return a 504, which the
+            // frontend shows as "could not reach the recruitment server").
+            defer(function () use ($application): void {
+                try {
+                    Mail::to($application->email)->send(new RecruitmentApplicationReceivedEmail(
+                        applicantName: $application->full_name,
+                        applicationNumber: $application->application_id,
+                        jobTitle: $application->position_applied,
+                        department: $application->department_or_school ?? '-',
+                        applicationDate: $application->created_at->format('F j, Y'),
+                    ));
+                    $application->forceFill(['confirmation_email_sent_at' => now()])->saveQuietly();
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            });
 
             return response()->json([
                 'message' => 'Application submitted successfully',

@@ -92,15 +92,15 @@ class ApplicationController extends Controller
                 $data['id_document_path'] = $request->file('id_document')->store($folders['id_document_path'], 'public');
             }
 
-            $data['application_id'] = $this->generateApplicationId($data['staff_category']);
-
-            $application = RecruitmentApplication::create($data);
+            $application = $this->createWithUniqueApplicationId($data, $data['staff_category']);
 
             return response()->json([
                 'message' => 'Application submitted successfully',
                 'application' => $application,
             ], 201);
         } catch (\Exception $e) {
+            report($e);
+
             return response()->json([
                 'error' => 'Internal server error',
                 'message' => 'An error occurred while submitting the application.',
@@ -260,9 +260,7 @@ class ApplicationController extends Controller
                 }
             }
 
-            $data['application_id'] = $this->generateApplicationId($staffCategory);
-
-            $application = RecruitmentApplication::create($data);
+            $application = $this->createWithUniqueApplicationId($data, $staffCategory);
 
             try {
                 Mail::to($application->email)->send(new RecruitmentApplicationReceivedEmail(
@@ -444,6 +442,32 @@ class ApplicationController extends Controller
      * Generate unique application ID
      * Format: RECRUIT/{CATEGORY}/{YEAR}/00001
      */
+    /**
+     * Create the application, retrying with a fresh id if two submissions
+     * picked the same sequence number at the same instant (unique-index race).
+     */
+    private function createWithUniqueApplicationId(array $data, string $staffCategory): RecruitmentApplication
+    {
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $data['application_id'] = $this->generateApplicationId($staffCategory);
+
+            try {
+                return RecruitmentApplication::create($data);
+            } catch (\Illuminate\Database\QueryException $e) {
+                $isApplicationIdClash = ($e->errorInfo[1] ?? null) === 1062
+                    && str_contains($e->getMessage(), 'application_id');
+
+                if (! $isApplicationIdClash || $attempt === 5) {
+                    throw $e;
+                }
+
+                usleep(100000 * $attempt);
+            }
+        }
+
+        throw new \RuntimeException('Could not generate a unique application id');
+    }
+
     private function generateApplicationId(string $staffCategory): string
     {
         $year = date('Y');

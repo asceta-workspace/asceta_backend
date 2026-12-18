@@ -9,6 +9,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -240,6 +241,15 @@ class RecruitmentApplicationForm
                         DateTimePicker::make('reviewed_at')
                             ->label('Reviewed At')
                             ->nullable(),
+                    ]),
+
+                Section::make('Confirmation Email')
+                    ->schema([
+                        Toggle::make('send_confirmation_email')
+                            ->label('Send confirmation email to applicant')
+                            ->helperText('Off by default: set this when the applicant should get their application number by email.')
+                            ->default(false)
+                            ->visible(fn (string $operation): bool => $operation === 'create'),
                     ]),
             ]);
     }

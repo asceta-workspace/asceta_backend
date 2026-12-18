@@ -2,9 +2,7 @@
 
 namespace App\Filament\Resources\Recruitments\Pages;
 
-use App\Filament\Resources\Recruitments\Actions\DownloadRecruitmentApplications;
 use App\Filament\Resources\Recruitments\RecruitmentApplicationResource;
-use App\Models\RecruitmentApplication;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -17,14 +15,15 @@ class ListRecruitmentApplications extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            // Plain authenticated GET to a controller that writes the full
+            // export to disk first — no Livewire round-trip, no half-streamed
+            // file when there are a few thousand applicants.
             Action::make('downloadAll')
                 ->label('Download all (CSV)')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
-                ->action(fn () => DownloadRecruitmentApplications::csv(
-                    RecruitmentApplication::query()->latest('created_at')->cursor(),
-                    'recruitment-applications-all-' . now()->format('Y-m-d-His') . '.csv'
-                )),
+                ->url(route('recruitment.download-all'))
+                ->openUrlInNewTab(),
             CreateAction::make(),
         ];
     }

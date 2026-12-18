@@ -453,10 +453,13 @@ class ApplicationController extends Controller
             'ad_hoc' => 'ADHOC',
             default => 'GEN',
         };
-        $count = RecruitmentApplication::where('staff_category', $staffCategory)
-            ->whereYear('created_at', $year)
-            ->count();
-        $number = str_pad($count + 1, 5, '0', STR_PAD_LEFT);
+        $last = RecruitmentApplication::where('staff_category', $staffCategory)
+            ->where('application_id', 'like', "RECRUIT/{$prefix}/{$year}/%")
+            ->orderByDesc('application_id')
+            ->value('application_id');
+
+        $seq = $last ? (int) substr($last, strrpos($last, '/') + 1) : 0;
+        $number = str_pad($seq + 1, 5, '0', STR_PAD_LEFT);
 
         return "RECRUIT/{$prefix}/{$year}/{$number}";
     }

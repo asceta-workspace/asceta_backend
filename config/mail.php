@@ -2,11 +2,6 @@
 
 return [
 
-    'from' => [
-        'address' => 'noreply@asceta.edu.ng',
-        'name' => 'ASCETA',
-    ],
-
     /*
     |--------------------------------------------------------------------------
     | Default Mailer
@@ -19,7 +14,7 @@ return [
     |
     */
 
-    'default' => 'smtp',
+    'default' => env('MAIL_MAILER', 'smtp'),
 
     /*
     |--------------------------------------------------------------------------
@@ -46,10 +41,24 @@ return [
             'transport' => 'smtp',
             'scheme' => null,
             'url' => null,
-            'host' => 'smtp.hostinger.com',
-            'port' => 587,
-            'username' => 'noreply@asceta.edu.ng',
-            'password' => 'Asceta@222',
+            'host' => env('MAIL_HOST', 'smtp.hostinger.com'),
+            'port' => env('MAIL_PORT', 587),
+            'username' => env('MAIL_USERNAME', 'noreply@asceta.edu.ng'),
+            'password' => env('MAIL_PASSWORD', ''),
+            'timeout' => null,
+            'require_tls' => true,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
+        // Zoho Mail SMTP (smtp.zoho.com) - used when MAIL_MAILER=zoho.
+        'zoho' => [
+            'transport' => 'smtp',
+            'scheme' => env('ZOHO_MAIL_SCHEME', 'smtps'),
+            'url' => null,
+            'host' => env('ZOHO_MAIL_HOST', 'smtp.zoho.com'),
+            'port' => env('ZOHO_MAIL_PORT', 465),
+            'username' => env('ZOHO_MAIL_USERNAME', env('MAIL_USERNAME')),
+            'password' => env('ZOHO_MAIL_PASSWORD', env('MAIL_PASSWORD')),
             'timeout' => null,
             'require_tls' => true,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
@@ -117,8 +126,8 @@ return [
     */
 
     'from' => [
-        'address' => 'noreply@asceta.edu.ng',
-        'name' => 'ASCETA',
+        'address' => env('MAIL_FROM_ADDRESS', 'noreply@asceta.edu.ng'),
+        'name' => env('MAIL_FROM_NAME', 'ASCETA'),
     ],
 
 ];

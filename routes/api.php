@@ -123,6 +123,11 @@ Route::prefix('newsletter-publications')->group(function () {
     });
 });
 
+Route::prefix('tetfund-publications')->group(function () {
+    Route::get('/', [\App\Http\Controllers\TetfundPublicationController::class, 'index']);
+    Route::get('/{id}', [\App\Http\Controllers\TetfundPublicationController::class, 'show']);
+});
+
 Route::prefix('payment')->group(function () {
     Route::get('/config/{formType}', [\App\Http\Controllers\Api\PaymentController::class, 'getConfig']);
     Route::post('/initiate', [\App\Http\Controllers\Api\PaymentController::class, 'initiate']);

@@ -2,11 +2,6 @@
 
 return [
 
-    'from' => [
-        'address' => 'noreply@asceta.edu.ng',
-        'name' => 'ASCETA',
-    ],
-
     /*
     |--------------------------------------------------------------------------
     | Default Mailer
@@ -19,7 +14,7 @@ return [
     |
     */
 
-    'default' => 'smtp',
+    'default' => env('MAIL_MAILER', 'resend'),
 
     /*
     |--------------------------------------------------------------------------
@@ -44,14 +39,14 @@ return [
 
         'smtp' => [
             'transport' => 'smtp',
-            'scheme' => null,
-            'url' => null,
-            'host' => 'smtp.hostinger.com',
-            'port' => 587,
-            'username' => 'noreply@asceta.edu.ng',
-            'password' => 'Asceta@222',
+            'scheme' => env('MAIL_SCHEME'),
+            'url' => env('MAIL_URL'),
+            'host' => env('MAIL_HOST', 'smtp.hostinger.com'),
+            'port' => env('MAIL_PORT', 587),
+            'username' => env('MAIL_USERNAME'),
+            'password' => env('MAIL_PASSWORD'),
             'timeout' => 10,
-            'require_tls' => true,
+            'require_tls' => env('MAIL_REQUIRE_TLS', true),
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
@@ -117,8 +112,8 @@ return [
     */
 
     'from' => [
-        'address' => 'noreply@asceta.edu.ng',
-        'name' => 'ASCETA',
+        'address' => env('MAIL_FROM_ADDRESS', 'no-reply@asceta.edu.ng'),
+        'name' => env('MAIL_FROM_NAME', 'ASCETA'),
     ],
 
 ];

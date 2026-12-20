@@ -42,6 +42,9 @@ class PdeApplication extends Model
         'transcript_path',
         'lga_identification_path',
         'application_status',
+        'payment_id',
+        'paid',
+        'paid_at',
         'confirmation_email_sent_at',
         'admin_remarks',
         'reviewed_at',
@@ -50,6 +53,8 @@ class PdeApplication extends Model
     protected $casts = [
         'date_of_birth' => 'date',
         'reviewed_at' => 'datetime',
+        'paid' => 'boolean',
+        'paid_at' => 'datetime',
         'confirmation_email_sent_at' => 'datetime',
     ];
 
@@ -123,10 +128,14 @@ class PdeApplication extends Model
      */
     public static function nextApplicationId(): string
     {
-        $year = date('Y');
+        $prefix = 'PDE/' . date('Y') . '/';
 
-        $count = static::whereYear('created_at', $year)->count();
+        $max = static::query()
+            ->where('application_id', 'like', $prefix . '%')
+            ->pluck('application_id')
+            ->map(fn (string $id): int => (int) substr($id, strlen($prefix)))
+            ->max() ?? 0;
 
-        return 'PDE/' . $year . '/' . str_pad((string) ($count + 1), 5, '0', STR_PAD_LEFT);
+        return $prefix . str_pad((string) ($max + 1), 5, '0', STR_PAD_LEFT);
     }
 }

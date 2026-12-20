@@ -46,6 +46,7 @@ return [
         'nce' => env('PAYMENT_NCE', 3000),
         'admission' => env('PAYMENT_ADMISSION', 3000),
         'csitm' => env('PAYMENT_CSITM', 3000),
+        'pde' => env('PAYMENT_PDE', 5000),
     ]
 
 ];

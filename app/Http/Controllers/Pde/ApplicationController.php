@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\Pde;
 
 use App\Http\Controllers\Controller;
-use App\Mail\ApplicationReceivedEmail;
 use App\Models\PdeApplication;
 use App\Models\Setting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -94,8 +92,8 @@ class ApplicationController extends Controller
 
         $data = $validator->validated();
 
-        $data['application_id'] = PdeApplication::nextApplicationId();
         $data['application_status'] = 'submitted';
+        $data['paid'] = false;
 
         $uploads = [
             'passport_photo' => ['passport_photo_path', 'pde/passports'],
@@ -114,25 +112,18 @@ class ApplicationController extends Controller
 
         $application = PdeApplication::create($data);
 
-        try {
-            Mail::to($application->email)->send(new ApplicationReceivedEmail(
-                fullName: $application->full_name,
-                applicationId: $application->application_id,
-            ));
-            $application->forceFill(['confirmation_email_sent_at' => now()])->saveQuietly();
-        } catch (\Throwable $e) {
-            report($e);
-        }
-
         return response()->json([
-            'message' => 'Application submitted successfully',
-            'referenceId' => $application->application_id,
+            'message' => 'Registration successful. Pay the application fee to generate your application number.',
+            'id' => $application->id,
+            'email' => $application->email,
+            'amount' => (int) config('services.payment.pde', 5000),
             'application' => [
                 'id' => $application->id,
                 'application_id' => $application->application_id,
                 'full_name' => $application->full_name,
                 'email' => $application->email,
                 'application_status' => $application->application_status,
+                'paid' => (bool) $application->paid,
                 'submitted_at' => $application->created_at,
             ],
         ], 201);
@@ -228,6 +219,8 @@ class ApplicationController extends Controller
             'applicant_category' => $application->applicant_category,
             'study_mode' => $application->study_mode,
             'application_status' => $application->application_status,
+            'paid' => (bool) $application->paid,
+            'paid_at' => $application->paid_at,
             'admin_remarks' => $application->admin_remarks,
             'reviewed_at' => $application->reviewed_at,
             'submitted_at' => $application->created_at,

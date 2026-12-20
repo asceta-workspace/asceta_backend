@@ -25,6 +25,15 @@ class PdeApplicationInfolist
                             ->badge()
                             ->formatStateUsing(fn (string $state): string => PdeApplication::statusOptions()[$state] ?? $state)
                             ->color(fn (string $state): string => PdeApplication::statusColor($state)),
+                        TextEntry::make('paid')
+                            ->label('Paid')
+                            ->formatStateUsing(fn ($state): string => $state ? 'Paid' : 'Not paid')
+                            ->badge()
+                            ->color(fn ($state): string => $state ? 'success' : 'gray'),
+                        TextEntry::make('paid_at')
+                            ->label('Paid At')
+                            ->dateTime()
+                            ->placeholder('-'),
                         TextEntry::make('admin_remarks')
                             ->label('Admin Remarks')
                             ->columnSpanFull()

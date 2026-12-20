@@ -8,6 +8,7 @@ use App\Models\AccadApply;
 use App\Models\CsitmApply;
 use App\Models\NceForm;
 use App\Models\AdmissionForm;
+use App\Models\PdeApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Http;
@@ -36,7 +37,7 @@ class PaymentController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
-            'form_type' => 'required|in:accad,nce,admission,csitm',
+            'form_type' => 'required|in:accad,nce,admission,csitm,pde',
             'form_id' => 'required|uuid',
             'callback_url' => 'sometimes|url'
         ]);
@@ -60,6 +61,7 @@ class PaymentController extends Controller
             'csitm' => \App\Models\CsitmApply::class,
             'nce' => \App\Models\NceForm::class,
             'admission' => \App\Models\AdmissionForm::class,
+            'pde' => \App\Models\PdeApplication::class,
             default => null,
         };
 
@@ -204,6 +206,9 @@ class PaymentController extends Controller
             case 'admission':
                 AdmissionForm::where('id', $formId)->update(['payment_id' => $paymentId]);
                 break;
+            case 'pde':
+                PdeApplication::where('id', $formId)->update(['payment_id' => $paymentId]);
+                break;
         }
     }
 
@@ -213,6 +218,23 @@ class PaymentController extends Controller
         // Since we don't strictly store the relationship on payment (poly), we search.
         // Or we could have stored form_type/id on payment table. iterating is fine for now/low volume or if we added columns.
         // Actually, let's try to update all 3 tables potentially? Efficient way:
+
+        $pde = PdeApplication::where('payment_id', $paymentId)->first();
+        if ($pde) {
+            if (blank($pde->application_id)) {
+                $pde->application_id = PdeApplication::nextApplicationId();
+            }
+            $pde->update([
+                'paid' => true,
+                'paid_at' => $pde->paid_at ?? now(),
+                'application_status' => 'pending',
+            ]);
+            return [
+                'name' => $pde->full_name,
+                'application_id' => $pde->application_id,
+                'type' => 'PDE'
+            ];
+        }
 
         $accad = AccadApply::where('payment_id', $paymentId)->first();
         if ($accad) {

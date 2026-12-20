@@ -14,9 +14,11 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
@@ -67,6 +69,9 @@ class PdeApplicationsTable
                             $record->forceFill(['reviewed_at' => now()])->saveQuietly();
                         }
                     }),
+                IconColumn::make('paid')
+                    ->label('Paid')
+                    ->boolean(),
                 TextColumn::make('created_at')
                     ->label('Submitted')
                     ->dateTime()
@@ -74,6 +79,8 @@ class PdeApplicationsTable
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
+                TernaryFilter::make('paid')
+                    ->label('Payment status'),
                 SelectFilter::make('application_status')
                     ->label('Status')
                     ->options(PdeApplication::statusOptions()),

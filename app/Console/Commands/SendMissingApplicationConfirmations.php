@@ -63,7 +63,7 @@ $stopOnRateLimit = (bool) $this->option('stop-on-ratelimit');
 
         if (in_array($type, ['pde', 'all'], true)) {
             $summary['pde'] = $this->sendFor(
-                PdeApplication::query(),
+                PdeApplication::query()->whereNotNull('application_id')->where('paid', true),
                 fn (PdeApplication $app) => new ApplicationReceivedEmail(
                     fullName: $app->full_name,
                     applicationId: $app->application_id,

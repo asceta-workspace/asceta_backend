@@ -42,7 +42,7 @@ class TetfundPublicationForm
 
                 Select::make('status')
                     ->options(TetfundPublication::statusOptions())
-                    ->default('draft')
+                    ->default('published')
                     ->required()
                     ->live()
                     ->afterStateUpdated(function (Set $set, Get $get, ?string $state): void {

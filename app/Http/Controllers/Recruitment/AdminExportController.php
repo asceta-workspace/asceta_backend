@@ -7,7 +7,7 @@ use App\Models\RecruitmentApplication;
 use Illuminate\Http\Request;
 
 /**
- * Admin-only "Download all (CSV)" for recruitment applications.
+ * Admin-only CSV exports for recruitment applications.
  *
  * Served as a plain authenticated GET (not a Livewire action) so a full
  * export of every applicant is written to a temp file first and sent with a
@@ -18,6 +18,16 @@ class AdminExportController
 {
     public function downloadAll(Request $request)
     {
+        return $this->export($request, null, 'recruitment-applications-all');
+    }
+
+    public function downloadRejected(Request $request)
+    {
+        return $this->export($request, 'rejected', 'recruitment-applications-rejected');
+    }
+
+    protected function export(Request $request, ?string $status, string $filenamePrefix)
+    {
         // Filament admin only: the panel authenticates against the same user table.
         if (! $request->user()) {
             return redirect('/admin/login');
@@ -25,7 +35,7 @@ class AdminExportController
 
         abort_unless($request->user()->hasAnyRole(['super_admin', 'admin']), 403);
 
-        $filename = 'recruitment-applications-all-' . now()->format('Y-m-d-His') . '.csv';
+        $filename = $filenamePrefix . '-' . now()->format('Y-m-d-His') . '.csv';
         $path = tempnam(sys_get_temp_dir(), 'recruit-csv-');
 
         $handle = fopen($path, 'w');
@@ -35,6 +45,7 @@ class AdminExportController
         fputcsv($handle, array_keys($columns), ',', '"', '');
 
         RecruitmentApplication::query()
+            ->when($status, fn ($query) => $query->where('application_status', $status))
             ->latest('created_at')
             ->cursor()
             ->each(function (RecruitmentApplication $record) use ($handle, $columns): void {

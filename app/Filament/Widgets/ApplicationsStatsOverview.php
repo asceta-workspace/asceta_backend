@@ -33,9 +33,10 @@ class ApplicationsStatsOverview extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-user-group')
                 ->color('warning'),
             Stat::make('Rejected Recruitment Applications', $rejectedRecruitment)
-                ->description('Recruitment applications marked rejected')
-                ->descriptionIcon('heroicon-m-x-circle')
-                ->color('danger'),
+                ->description('Click to download disqualified applicants (CSV)')
+                ->descriptionIcon('heroicon-m-arrow-down-tray')
+                ->color('danger')
+                ->url(route('recruitment.download-rejected')),
         ];
     }
 }

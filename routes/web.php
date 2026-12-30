@@ -11,3 +11,7 @@ Route::get('/', function () {
 Route::get('/admin/recruitment/download-all', [App\Http\Controllers\Recruitment\AdminExportController::class, 'downloadAll'])
     ->middleware(['web'])
     ->name('recruitment.download-all');
+
+Route::get('/admin/recruitment/download-rejected', [App\Http\Controllers\Recruitment\AdminExportController::class, 'downloadRejected'])
+    ->middleware(['web'])
+    ->name('recruitment.download-rejected');

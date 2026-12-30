@@ -4,9 +4,13 @@ namespace App\Filament\Resources\Recruitments\Pages;
 
 use App\Filament\Resources\Recruitments\Actions\DownloadRecruitmentApplications;
 use App\Filament\Resources\Recruitments\RecruitmentApplicationResource;
+use App\Models\RecruitmentApplication;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +22,40 @@ class ViewRecruitmentApplication extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('setStatus')
+                ->label('Set status')
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->form([
+                    Select::make('application_status')
+                        ->label('Status')
+                        ->options(RecruitmentApplication::statusOptions())
+                        ->required(),
+                    Textarea::make('admin_remarks')
+                        ->label('Admin remarks')
+                        ->rows(3),
+                ])
+                ->fillForm(fn () => [
+                    'application_status' => $this->getRecord()->application_status,
+                    'admin_remarks' => $this->getRecord()->admin_remarks,
+                ])
+                ->action(function (array $data): void {
+                    $record = $this->getRecord();
+                    $status = $data['application_status'];
+
+                    $record->application_status = $status;
+                    $record->admin_remarks = $data['admin_remarks'] ?? null;
+
+                    if (in_array($status, ['under_review', 'shortlisted', 'approved', 'rejected'], true)) {
+                        $record->reviewed_at = now();
+                    }
+
+                    $record->save();
+
+                    Notification::make()
+                        ->title('Status updated')
+                        ->success()
+                        ->send();
+                }),
             Action::make('downloadRecord')
                 ->label('Download application (CSV)')
                 ->icon(Heroicon::OutlinedArrowDownTray)

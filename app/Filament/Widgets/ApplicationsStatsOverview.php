@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Models\AccadApply;
 use App\Models\AdmissionForm;
 use App\Models\NceForm;
+use App\Models\RecruitmentApplication;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -16,6 +17,8 @@ class ApplicationsStatsOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
+        $rejectedRecruitment = RecruitmentApplication::where('application_status', 'rejected')->count();
+
         return [
             Stat::make('Total ACCAD Applications', AccadApply::count())
                 ->description('All time applications')
@@ -29,6 +32,10 @@ class ApplicationsStatsOverview extends StatsOverviewWidget
                 ->description('All time applications')
                 ->descriptionIcon('heroicon-m-user-group')
                 ->color('warning'),
+            Stat::make('Rejected Recruitment Applications', $rejectedRecruitment)
+                ->description('Recruitment applications marked rejected')
+                ->descriptionIcon('heroicon-m-x-circle')
+                ->color('danger'),
         ];
     }
 }

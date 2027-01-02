@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Recruitments\Tables;
 use App\Filament\Resources\Recruitments\Actions\DownloadRecruitmentApplications;
 use App\Mail\ApplicationStatusEmail;
 use App\Models\RecruitmentApplication;
+use App\Support\CbtInvitation;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteAction;
@@ -13,6 +14,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -20,6 +22,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class RecruitmentApplicationsTable
 {
@@ -100,11 +103,50 @@ class RecruitmentApplicationsTable
                     ->label('Email applicant')
                     ->icon(Heroicon::OutlinedEnvelope)
                     ->action(function (RecruitmentApplication $record): void {
-                        Mail::to($record->email)->send(new ApplicationStatusEmail(
-                            fullName: $record->full_name,
-                            applicationId: $record->application_id,
-                            statusLabel: RecruitmentApplication::statusOptions()[$record->application_status] ?? $record->application_status,
-                        ));
+                        try {
+                            Mail::to($record->email)->send(new ApplicationStatusEmail(
+                                fullName: $record->full_name,
+                                applicationId: $record->application_id,
+                                statusLabel: RecruitmentApplication::statusOptions()[$record->application_status] ?? $record->application_status,
+                            ));
+                            Notification::make()
+                                ->title('Status email sent')
+                                ->body("Emailed {$record->email}.")
+                                ->success()
+                                ->send();
+                        } catch (\Throwable $e) {
+                            report($e);
+                            Notification::make()
+                                ->title('Email could not be sent')
+                                ->body(Str::limit($e->getMessage(), 200))
+                                ->danger()
+                                ->send();
+                        }
+                    }),
+                Action::make('resendCbtInvitation')
+                    ->label('Resend CBT invitation')
+                    ->icon(Heroicon::OutlinedPaperAirplane)
+                    ->visible(fn (RecruitmentApplication $record): bool => $record->application_status === 'shortlisted' && filled($record->email))
+                    ->requiresConfirmation()
+                    ->modalHeading('Resend CBT invitation')
+                    ->modalDescription(fn (RecruitmentApplication $record): string => "Send the CBT examination invitation to {$record->full_name} ({$record->email}) again?")
+                    ->modalSubmitActionLabel('Send invitation')
+                    ->action(function (RecruitmentApplication $record): void {
+                        try {
+                            CbtInvitation::send($record);
+                            Notification::make()
+                                ->title('CBT invitation sent')
+                                ->body("Emailed {$record->email}.")
+                                ->success()
+                                ->send();
+                        } catch (\Throwable $e) {
+                            report($e);
+                            Notification::make()
+                                ->title('CBT invitation could not be sent')
+                                ->body(Str::limit($e->getMessage(), 200))
+                                ->danger()
+                                ->send();
+                        }
                     }),
                 DeleteAction::make(),
             ])
@@ -138,8 +180,14 @@ class RecruitmentApplicationsTable
                         ->icon(Heroicon::OutlinedEnvelope)
                         ->requiresConfirmation()
                         ->action(function (Collection $records): void {
-                            $records->each(function (RecruitmentApplication $record): void {
+                            $sent = 0;
+                            $failed = 0;
+                            $lastError = null;
+
+                            $records->each(function (RecruitmentApplication $record) use (&$sent, &$failed, &$lastError): void {
                                 if (empty($record->email)) {
+                                    $failed++;
+
                                     return;
                                 }
                                 try {
@@ -148,10 +196,32 @@ class RecruitmentApplicationsTable
                                         applicationId: $record->application_id,
                                         statusLabel: RecruitmentApplication::statusOptions()[$record->application_status] ?? $record->application_status,
                                     ));
+                                    $sent++;
                                 } catch (\Throwable $e) {
                                     report($e);
+                                    $failed++;
+                                    $lastError = $e->getMessage();
                                 }
                             });
+
+                            if ($failed === 0) {
+                                Notification::make()
+                                    ->title("Sent {$sent} email" . ($sent === 1 ? '' : 's'))
+                                    ->success()
+                                    ->send();
+                            } elseif ($sent === 0) {
+                                Notification::make()
+                                    ->title('No emails could be sent')
+                                    ->body(Str::limit((string) $lastError, 200))
+                                    ->danger()
+                                    ->send();
+                            } else {
+                                Notification::make()
+                                    ->title("Sent {$sent} of " . ($sent + $failed))
+                                    ->body(Str::limit('Failed: ' . (string) $lastError, 200))
+                                    ->warning()
+                                    ->send();
+                            }
                         })
                         ->deselectRecordsAfterCompletion(),
                     BulkAction::make('downloadCsv')

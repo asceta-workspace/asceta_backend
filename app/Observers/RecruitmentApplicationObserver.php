@@ -5,7 +5,7 @@ namespace App\Observers;
 use App\Mail\RecruitmentCbtInvitationEmail;
 use App\Models\RecruitmentApplication;
 use App\Models\Setting;
-use Illuminate\Support\Facades\Mail;
+use App\Support\CbtInvitation;
 
 class RecruitmentApplicationObserver
 {
@@ -30,20 +30,8 @@ class RecruitmentApplicationObserver
             return;
         }
 
-        $schedule = self::scheduleFor((string) $application->position_applied);
-
         try {
-            Mail::to($application->email, $application->full_name)->send(new RecruitmentCbtInvitationEmail(
-                fullName: $application->full_name,
-                applicationId: $application->application_id,
-                positionApplied: $application->position_applied,
-                examDate: self::setting('recruitment_cbt_date', RecruitmentCbtInvitationEmail::DEFAULT_EXAM_DATE),
-                batch: $schedule['batch'],
-                time: $schedule['time'],
-                venue: self::setting('recruitment_cbt_venue', RecruitmentCbtInvitationEmail::DEFAULT_VENUE),
-            ));
-
-            $application->forceFill(['cbt_invitation_sent_at' => now()])->saveQuietly();
+            CbtInvitation::send($application);
         } catch (\Throwable $e) {
             // A mail outage must never block the admin from shortlisting.
             report($e);

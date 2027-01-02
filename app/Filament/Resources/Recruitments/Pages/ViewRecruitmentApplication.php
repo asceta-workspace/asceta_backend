@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Recruitments\Pages;
 use App\Filament\Resources\Recruitments\Actions\DownloadRecruitmentApplications;
 use App\Filament\Resources\Recruitments\RecruitmentApplicationResource;
 use App\Models\RecruitmentApplication;
+use App\Support\CbtInvitation;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -14,6 +15,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ViewRecruitmentApplication extends ViewRecord
 {
@@ -56,6 +58,34 @@ class ViewRecruitmentApplication extends ViewRecord
                         ->success()
                         ->send();
                 }),
+                Action::make('resendCbtInvitation')
+                    ->label('Resend CBT invitation')
+                    ->icon(Heroicon::OutlinedPaperAirplane)
+                    ->visible(fn (): bool => $this->getRecord()->application_status === 'shortlisted'
+                        && filled($this->getRecord()->email))
+                    ->requiresConfirmation()
+                    ->modalHeading('Resend CBT invitation')
+                    ->modalDescription(fn (): string => "Send the CBT examination invitation to {$this->getRecord()->full_name} ({$this->getRecord()->email}) again?")
+                    ->modalSubmitActionLabel('Send invitation')
+                    ->action(function (): void {
+                        $record = $this->getRecord();
+
+                        try {
+                            CbtInvitation::send($record);
+                            Notification::make()
+                                ->title('CBT invitation sent')
+                                ->body("Emailed {$record->email}.")
+                                ->success()
+                                ->send();
+                        } catch (\Throwable $e) {
+                            report($e);
+                            Notification::make()
+                                ->title('CBT invitation could not be sent')
+                                ->body(Str::limit($e->getMessage(), 200))
+                                ->danger()
+                                ->send();
+                        }
+                    }),
             Action::make('downloadRecord')
                 ->label('Download application (CSV)')
                 ->icon(Heroicon::OutlinedArrowDownTray)

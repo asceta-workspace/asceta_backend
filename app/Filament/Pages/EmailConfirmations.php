@@ -4,7 +4,10 @@ namespace App\Filament\Pages;
 
 use App\Models\PdeApplication;
 use App\Models\RecruitmentApplication;
+use App\Support\CbtInvitation;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -12,6 +15,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class EmailConfirmations extends Page implements HasTable
 {
@@ -110,7 +114,33 @@ class EmailConfirmations extends Page implements HasTable
                         ->pluck('position_applied', 'position_applied')
                         ->all()),
             ])
-            ->paginated([10, 25, 50, 100]);
+            ->paginated([10, 25, 50, 100])
+            ->recordActions([
+                Action::make('resendCbtInvitation')
+                    ->label('Resend invitation')
+                    ->icon(Heroicon::OutlinedPaperAirplane)
+                    ->requiresConfirmation()
+                    ->modalHeading('Resend CBT invitation')
+                    ->modalDescription(fn (RecruitmentApplication $record): string => "Send the CBT examination invitation to {$record->full_name} ({$record->email}) again?")
+                    ->modalSubmitActionLabel('Send invitation')
+                    ->action(function (RecruitmentApplication $record): void {
+                        try {
+                            CbtInvitation::send($record);
+                            Notification::make()
+                                ->title('CBT invitation sent')
+                                ->body("Emailed {$record->email}.")
+                                ->success()
+                                ->send();
+                        } catch (\Throwable $e) {
+                            report($e);
+                            Notification::make()
+                                ->title('CBT invitation could not be sent')
+                                ->body(Str::limit($e->getMessage(), 200))
+                                ->danger()
+                                ->send();
+                        }
+                    }),
+            ]);
     }
 
     public function refreshStats(): void

@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Mail;
 
 class RecruitmentApplicationObserver
 {
+    public const POSITION_SCHEDULE_KEY = 'recruitment_cbt_position_schedule';
+
     /**
      * The moment an applicant is moved to "shortlisted", invite them to the
      * Computer-Based Test automatically. Sent once per applicant: the
@@ -28,15 +30,17 @@ class RecruitmentApplicationObserver
             return;
         }
 
+        $schedule = self::scheduleFor((string) $application->position_applied);
+
         try {
             Mail::to($application->email, $application->full_name)->send(new RecruitmentCbtInvitationEmail(
                 fullName: $application->full_name,
                 applicationId: $application->application_id,
                 positionApplied: $application->position_applied,
-                examDate: $this->setting('recruitment_cbt_date', RecruitmentCbtInvitationEmail::DEFAULT_EXAM_DATE),
-                batch: $this->setting('recruitment_cbt_batch', RecruitmentCbtInvitationEmail::DEFAULT_BATCH),
-                time: $this->setting('recruitment_cbt_time', RecruitmentCbtInvitationEmail::DEFAULT_TIME),
-                venue: $this->setting('recruitment_cbt_venue', RecruitmentCbtInvitationEmail::DEFAULT_VENUE),
+                examDate: self::setting('recruitment_cbt_date', RecruitmentCbtInvitationEmail::DEFAULT_EXAM_DATE),
+                batch: $schedule['batch'],
+                time: $schedule['time'],
+                venue: self::setting('recruitment_cbt_venue', RecruitmentCbtInvitationEmail::DEFAULT_VENUE),
             ));
 
             $application->forceFill(['cbt_invitation_sent_at' => now()])->saveQuietly();
@@ -46,7 +50,38 @@ class RecruitmentApplicationObserver
         }
     }
 
-    protected function setting(string $key, string $default): string
+    /**
+     * Batch and time for a position: its own override when set, otherwise the
+     * global Recruitment Settings values.
+     *
+     * @return array{batch: string, time: string}
+     */
+    public static function scheduleFor(string $position): array
+    {
+        $entry = self::positionSchedule()[$position] ?? [];
+
+        return [
+            'batch' => filled($entry['batch'] ?? null)
+                ? (string) $entry['batch']
+                : self::setting('recruitment_cbt_batch', RecruitmentCbtInvitationEmail::DEFAULT_BATCH),
+            'time' => filled($entry['time'] ?? null)
+                ? (string) $entry['time']
+                : self::setting('recruitment_cbt_time', RecruitmentCbtInvitationEmail::DEFAULT_TIME),
+        ];
+    }
+
+    /**
+     * @return array<string, array{batch?: string, time?: string}>
+     */
+    public static function positionSchedule(): array
+    {
+        $raw = Setting::get(self::POSITION_SCHEDULE_KEY);
+        $decoded = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    protected static function setting(string $key, string $default): string
     {
         $value = Setting::get($key);
 

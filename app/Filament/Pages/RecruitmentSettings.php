@@ -3,9 +3,13 @@
 namespace App\Filament\Pages;
 
 use App\Mail\RecruitmentCbtInvitationEmail;
+use App\Models\RecruitmentApplication;
 use App\Models\Setting;
+use App\Observers\RecruitmentApplicationObserver;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -39,6 +43,13 @@ class RecruitmentSettings extends Page
 
     public string $cbtExamVenue = '';
 
+    /**
+     * Per-position batch/time overrides, e.g. Administrative Officer II → Batch B, 9:30 AM.
+     *
+     * @var array<int, array{position?: string, batch?: string, time?: string}>
+     */
+    public array $cbtPositionSchedule = [];
+
     public function mount(): void
     {
         $this->recruitmentOpen = Setting::boolean('recruitment_open', true);
@@ -47,6 +58,15 @@ class RecruitmentSettings extends Page
         $this->cbtExamBatch = $this->setting('recruitment_cbt_batch', RecruitmentCbtInvitationEmail::DEFAULT_BATCH);
         $this->cbtExamTime = $this->setting('recruitment_cbt_time', RecruitmentCbtInvitationEmail::DEFAULT_TIME);
         $this->cbtExamVenue = $this->setting('recruitment_cbt_venue', RecruitmentCbtInvitationEmail::DEFAULT_VENUE);
+
+        $this->cbtPositionSchedule = collect(RecruitmentApplicationObserver::positionSchedule())
+            ->map(fn (array $entry, string $position): array => [
+                'position' => $position,
+                'batch' => (string) ($entry['batch'] ?? ''),
+                'time' => (string) ($entry['time'] ?? ''),
+            ])
+            ->values()
+            ->all();
     }
 
     public function form(Schema $schema): Schema
@@ -85,6 +105,36 @@ class RecruitmentSettings extends Page
                             ->required()
                             ->columnSpanFull(),
                     ]),
+                Section::make('Batch & time by position')
+                    ->description('Optional. A position listed here uses its own batch and time; every other position uses the batch and time above.')
+                    ->schema([
+                        Repeater::make('cbtPositionSchedule')
+                            ->label('Position schedules')
+                            ->schema([
+                                Select::make('position')
+                                    ->label('Position')
+                                    ->options(fn (): array => RecruitmentApplication::query()
+                                        ->select('position_applied')
+                                        ->distinct()
+                                        ->orderBy('position_applied')
+                                        ->pluck('position_applied', 'position_applied')
+                                        ->all())
+                                    ->searchable()
+                                    ->required(),
+                                TextInput::make('batch')
+                                    ->label('Batch')
+                                    ->maxLength(50)
+                                    ->required(),
+                                TextInput::make('time')
+                                    ->label('Time')
+                                    ->maxLength(50)
+                                    ->required(),
+                            ])
+                            ->columns(3)
+                            ->addActionLabel('Add position schedule')
+                            ->defaultItems(0)
+                            ->reorderable(false),
+                    ]),
             ])
             ->statePath('');
     }
@@ -106,6 +156,22 @@ class RecruitmentSettings extends Page
         Setting::set('recruitment_cbt_batch', $this->cbtExamBatch);
         Setting::set('recruitment_cbt_time', $this->cbtExamTime);
         Setting::set('recruitment_cbt_venue', $this->cbtExamVenue);
+
+        $schedule = [];
+        foreach ($this->cbtPositionSchedule as $entry) {
+            $position = trim((string) ($entry['position'] ?? ''));
+            if ($position === '') {
+                continue;
+            }
+            $schedule[$position] = [
+                'batch' => trim((string) ($entry['batch'] ?? '')),
+                'time' => trim((string) ($entry['time'] ?? '')),
+            ];
+        }
+        Setting::set(
+            RecruitmentApplicationObserver::POSITION_SCHEDULE_KEY,
+            $schedule === [] ? '' : json_encode($schedule),
+        );
 
         Notification::make()
             ->title($this->recruitmentOpen ? 'Recruitment is now OPEN' : 'Recruitment is now CLOSED')

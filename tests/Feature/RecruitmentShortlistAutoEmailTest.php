@@ -8,6 +8,7 @@ use App\Mail\RecruitmentCbtInvitationEmail;
 use App\Models\RecruitmentApplication;
 use App\Models\Setting;
 use App\Models\User;
+use App\Observers\RecruitmentApplicationObserver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -162,6 +163,62 @@ class RecruitmentShortlistAutoEmailTest extends TestCase
         $this->assertSame('Batch B', Setting::get('recruitment_cbt_batch'));
         $this->assertSame('2:00 PM', Setting::get('recruitment_cbt_time'));
         $this->assertSame('Main Auditorium', Setting::get('recruitment_cbt_venue'));
+    }
+
+    public function test_a_position_schedule_override_sets_its_own_batch_and_time(): void
+    {
+        Mail::fake();
+
+        Setting::set(RecruitmentApplicationObserver::POSITION_SCHEDULE_KEY, json_encode([
+            'Administrative Officer II' => ['batch' => 'Batch B', 'time' => '9:30 AM'],
+        ]));
+
+        $overridden = $this->makeApplication([
+            'application_id' => 'APP-AO-1',
+            'email' => 'ao@example.com',
+            'position_applied' => 'Administrative Officer II',
+        ]);
+        $other = $this->makeApplication([
+            'application_id' => 'APP-AUD-1',
+            'email' => 'auditor@example.com',
+            'position_applied' => 'Auditor II',
+        ]);
+
+        $overridden->update(['application_status' => 'shortlisted']);
+        $other->update(['application_status' => 'shortlisted']);
+
+        Mail::assertSent(RecruitmentCbtInvitationEmail::class, fn (RecruitmentCbtInvitationEmail $mail): bool => $mail->hasTo('ao@example.com')
+            && $mail->batch === 'Batch B'
+            && $mail->time === '9:30 AM'
+            && $mail->examDate === 'Thursday 7 January 2027');
+
+        Mail::assertSent(RecruitmentCbtInvitationEmail::class, fn (RecruitmentCbtInvitationEmail $mail): bool => $mail->hasTo('auditor@example.com')
+            && $mail->batch === 'Batch A'
+            && $mail->time === '9:00 AM');
+    }
+
+    public function test_recruitment_settings_page_saves_the_position_schedule(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(RecruitmentSettings::class)
+            ->set('cbtPositionSchedule', [
+                ['position' => 'Administrative Officer II', 'batch' => 'Batch B', 'time' => '9:30 AM'],
+            ])
+            ->call('save');
+
+        $this->assertSame(
+            ['Administrative Officer II' => ['batch' => 'Batch B', 'time' => '9:30 AM']],
+            RecruitmentApplicationObserver::positionSchedule(),
+        );
+        $this->assertSame(
+            ['batch' => 'Batch B', 'time' => '9:30 AM'],
+            RecruitmentApplicationObserver::scheduleFor('Administrative Officer II'),
+        );
+        $this->assertSame(
+            ['batch' => 'Batch A', 'time' => '9:00 AM'],
+            RecruitmentApplicationObserver::scheduleFor('Auditor II'),
+        );
     }
 
     public function test_the_invitation_details_come_from_the_recruitment_settings(): void

@@ -7,9 +7,16 @@ use App\Models\RecruitmentApplication;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
 
-class EmailConfirmations extends Page
+class EmailConfirmations extends Page implements HasTable
 {
+    use InteractsWithTable;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 
     protected static ?string $navigationLabel = 'Status & Email';
@@ -39,6 +46,13 @@ class EmailConfirmations extends Page
             ->count();
         $pdePending = max(0, $pdeTotal - $pdeSent);
 
+        $cbtShortlisted = RecruitmentApplication::query()
+            ->where('application_status', 'shortlisted')
+            ->count();
+        $cbtInvited = RecruitmentApplication::query()
+            ->whereNotNull('cbt_invitation_sent_at')
+            ->count();
+
         $sentPercent = $recruitmentTotal > 0
             ? round(($recruitmentSent / $recruitmentTotal) * 100, 1)
             : 100.0;
@@ -51,9 +65,52 @@ class EmailConfirmations extends Page
             'pde_total' => $pdeTotal,
             'pde_sent' => $pdeSent,
             'pde_pending' => $pdePending,
+            'cbt_shortlisted' => $cbtShortlisted,
+            'cbt_invited' => $cbtInvited,
             'total_sent' => $recruitmentSent + $pdeSent,
             'total_pending' => $recruitmentPending + $pdePending,
         ];
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->query(
+                RecruitmentApplication::query()
+                    ->whereNotNull('cbt_invitation_sent_at')
+            )
+            ->columns([
+                TextColumn::make('application_id')
+                    ->label('Application ID')
+                    ->searchable()
+                    ->copyable(),
+                TextColumn::make('full_name')
+                    ->label('Applicant')
+                    ->searchable(),
+                TextColumn::make('email')
+                    ->label('Email address')
+                    ->searchable()
+                    ->copyable(),
+                TextColumn::make('position_applied')
+                    ->label('Position')
+                    ->searchable(),
+                TextColumn::make('cbt_invitation_sent_at')
+                    ->label('Invitation sent')
+                    ->dateTime()
+                    ->sortable(),
+            ])
+            ->defaultSort('cbt_invitation_sent_at', 'desc')
+            ->filters([
+                SelectFilter::make('position_applied')
+                    ->label('Position')
+                    ->options(fn (): array => RecruitmentApplication::query()
+                        ->whereNotNull('cbt_invitation_sent_at')
+                        ->distinct()
+                        ->orderBy('position_applied')
+                        ->pluck('position_applied', 'position_applied')
+                        ->all()),
+            ])
+            ->paginated([10, 25, 50, 100]);
     }
 
     public function refreshStats(): void

@@ -45,6 +45,7 @@ class RecruitmentApplication extends Model
         'id_document_path',
         'application_status',
         'confirmation_email_sent_at',
+        'cbt_invitation_sent_at',
         'admin_remarks',
         'reviewed_at',
     ];
@@ -86,5 +87,6 @@ class RecruitmentApplication extends Model
         'work_experience' => 'array',
         'reviewed_at' => 'datetime',
         'confirmation_email_sent_at' => 'datetime',
+        'cbt_invitation_sent_at' => 'datetime',
     ];
 }

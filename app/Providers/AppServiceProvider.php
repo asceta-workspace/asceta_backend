@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\RecruitmentApplication;
 use App\Models\User;
+use App\Observers\RecruitmentApplicationObserver;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Shortlisting an applicant automatically emails the CBT invitation.
+        RecruitmentApplication::observe(RecruitmentApplicationObserver::class);
+
         // A super admin can do anything. Without this, every new Filament
         // resource is invisible until `shield:generate` has been run on the
         // server, which is how the recruitment panel ended up returning 403.

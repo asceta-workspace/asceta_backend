@@ -52,5 +52,22 @@
                 ({{ number_format($stats['total_pending']) }} still pending).
             </p>
         </div>
+
+        <div class="rounded-xl bg-white p-5 shadow ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-semibold text-gray-900 dark:text-white">CBT invitation emails sent</h2>
+                <span class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ number_format($stats['cbt_invited']) }} emailed &middot; {{ number_format($stats['cbt_shortlisted']) }} shortlisted
+                </span>
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+                Every applicant below was shortlisted and sent the CBT examination invitation email automatically.
+                Search by name, email or application number, or filter by position.
+            </p>
+
+            <div class="mt-4">
+                {{ $this->table }}
+            </div>
+        </div>
     </div>
 </x-filament-panels::page>

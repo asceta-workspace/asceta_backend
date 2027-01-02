@@ -98,6 +98,29 @@ return [
             'retry_after' => 60,
         ],
 
+        // Hostinger SMTP and Resend side by side: each email takes the next
+        // transport in turn, and a transport that fails (e.g. a Hostinger
+        // "451 ratelimit") is skipped for retry_after seconds while the
+        // other carries the mail.
+        'hostinger_resend_roundrobin' => [
+            'transport' => 'roundrobin',
+            'mailers' => [
+                'smtp',
+                'resend',
+            ],
+            'retry_after' => 60,
+        ],
+
+        // Hostinger first; Resend only when Hostinger refuses the message.
+        'hostinger_resend_failover' => [
+            'transport' => 'failover',
+            'mailers' => [
+                'smtp',
+                'resend',
+            ],
+            'retry_after' => 60,
+        ],
+
     ],
 
     /*

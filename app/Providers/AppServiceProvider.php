@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\RecruitmentApplication;
 use App\Models\User;
 use App\Observers\RecruitmentApplicationObserver;
+use App\Support\MailDelivery;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Shortlisting an applicant automatically emails the CBT invitation.
         RecruitmentApplication::observe(RecruitmentApplicationObserver::class);
+
+        // Hostinger SMTP / Resend selection from Recruitment Settings.
+        MailDelivery::apply();
 
         // A super admin can do anything. Without this, every new Filament
         // resource is invisible until `shield:generate` has been run on the

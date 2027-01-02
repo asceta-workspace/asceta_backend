@@ -6,6 +6,7 @@ use App\Mail\RecruitmentCbtInvitationEmail;
 use App\Models\RecruitmentApplication;
 use App\Models\Setting;
 use App\Observers\RecruitmentApplicationObserver;
+use App\Support\MailDelivery;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
@@ -50,6 +51,10 @@ class RecruitmentSettings extends Page
      */
     public array $cbtPositionSchedule = [];
 
+    public string $mailDeliveryMode = MailDelivery::MODE_HOSTINGER;
+
+    public string $resendApiKey = '';
+
     public function mount(): void
     {
         $this->recruitmentOpen = Setting::boolean('recruitment_open', true);
@@ -67,6 +72,9 @@ class RecruitmentSettings extends Page
             ])
             ->values()
             ->all();
+
+        $this->mailDeliveryMode = $this->setting(MailDelivery::MODE_KEY, MailDelivery::MODE_HOSTINGER);
+        $this->resendApiKey = (string) Setting::get(MailDelivery::RESEND_KEY, '');
     }
 
     public function form(Schema $schema): Schema
@@ -135,6 +143,21 @@ class RecruitmentSettings extends Page
                             ->defaultItems(0)
                             ->reorderable(false),
                     ]),
+                Section::make('Email delivery')
+                    ->description('Which service sends recruitment email. Hostinger is the college SMTP account; Resend is the API service used alongside it to get around Hostinger\'s hourly sending cap.')
+                    ->columns(2)
+                    ->schema([
+                        Select::make('mailDeliveryMode')
+                            ->label('Send email through')
+                            ->options(MailDelivery::modes())
+                            ->required(),
+                        TextInput::make('resendApiKey')
+                            ->label('Resend API key')
+                            ->password()
+                            ->revealable()
+                            ->maxLength(255)
+                            ->helperText('From resend.com → API Keys (starts with re_). The domain asceta.edu.ng must be verified in that Resend account.'),
+                    ]),
             ])
             ->statePath('');
     }
@@ -172,6 +195,24 @@ class RecruitmentSettings extends Page
             RecruitmentApplicationObserver::POSITION_SCHEDULE_KEY,
             $schedule === [] ? '' : json_encode($schedule),
         );
+
+        $resendKey = trim($this->resendApiKey);
+        $mode = $this->mailDeliveryMode;
+
+        if ($mode !== MailDelivery::MODE_HOSTINGER && $resendKey === '') {
+            // Resend can't be used without a key — stay on Hostinger and say so.
+            $mode = MailDelivery::MODE_HOSTINGER;
+            $this->mailDeliveryMode = $mode;
+
+            Notification::make()
+                ->title('Resend API key is missing')
+                ->body('Staying on Hostinger only until a Resend API key is entered.')
+                ->warning()
+                ->send();
+        }
+
+        Setting::set(MailDelivery::MODE_KEY, $mode);
+        Setting::set(MailDelivery::RESEND_KEY, $resendKey);
 
         Notification::make()
             ->title($this->recruitmentOpen ? 'Recruitment is now OPEN' : 'Recruitment is now CLOSED')
